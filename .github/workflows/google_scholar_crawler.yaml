@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       verify_now:
-        description: 'Recheck even if already verified today (uses one SerpApi search)'
+        description: 'Recheck even if already verified today (one profile lookup)'
         type: boolean
         default: false
 
@@ -20,13 +20,13 @@ concurrency:
 jobs:
   refresh:
     if: github.repository == 'liangzheng98/liangzheng98.github.io' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: google-scholar-stats
-      - name: Verify the tracked papers with the SerpApi Google Scholar Author API
+      - name: Verify all tracked Google Scholar papers
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           VERIFY_NOW: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_now }}
@@ -35,6 +35,7 @@ jobs:
           import json, os, re
           from datetime import datetime, timedelta, timezone
           from http.client import HTTPSConnection, HTTPException
+          from html.parser import HTMLParser
           from pathlib import Path
           from urllib.parse import parse_qs, urlencode, urlsplit
 
@@ -54,45 +55,103 @@ jobs:
               raise SystemExit(message)
 
           if os.environ.get('VERIFY_NOW') != 'true' and checked.date() >= datetime.now(zone).date():
-              message = f"Skipped the API call. Already verified at {checked.isoformat()}."
+              message = f"Skipped the lookup. Already verified at {checked.isoformat()}."
               summary.write_text(message, encoding='utf-8')
               print(message)
               raise SystemExit(0)
 
           key = os.environ.pop('SERPAPI_KEY', '').strip()
-          if not key:
-              stop('Set the SERPAPI_KEY repository secret in Actions settings.')
+          source = 'SerpApi' if key else 'Google Scholar public profile'
 
-          # One author request per update. Never log the query, headers or raw response.
-          query = urlencode(dict(engine='google_scholar_author', author_id=profile,
-                                 hl='en', num=100, api_key=key))
-          connection = HTTPSConnection('serpapi.com', timeout=60)
-          try:
-              connection.request('GET', '/search.json?' + query, headers={'Accept': 'application/json'})
-              response = connection.getresponse()
-              if response.status != 200:
-                  stop(f"SerpApi returned HTTP {response.status}. Check the API key and search allowance.")
-              data = json.loads(response.read(2000000))
-          except (OSError, HTTPException, ValueError):
-              stop('SerpApi could not be reached or returned invalid JSON.')
-          finally:
-              connection.close()
+          def fetch(host, path, accept):
+              # One request only. Never log the query or response, or follow a redirect.
+              connection = HTTPSConnection(host, timeout=60)
+              try:
+                  connection.request('GET', path, headers={
+                      'Accept': accept,
+                      'User-Agent': 'LiangZhengHomepage/1.0 (+https://liangzheng98.github.io/)',
+                  })
+                  response = connection.getresponse()
+                  if response.status != 200:
+                      stop(f"{source} returned HTTP {response.status}.")
+                  return response.read(2000000).decode('utf-8')
+              except (OSError, HTTPException, UnicodeError):
+                  stop(f'Could not read {source}.')
+              finally:
+                  connection.close()
 
-          params = data.get('search_parameters', {})
-          if (data.get('error') or data.get('search_metadata', {}).get('status') != 'Success'
-                  or params.get('engine') != 'google_scholar_author' or params.get('author_id') != profile):
-              stop('SerpApi did not confirm a successful search for this Scholar profile.')
+          def from_api():
+              query = urlencode(dict(engine='google_scholar_author', author_id=profile,
+                                     hl='en', num=100, api_key=key))
+              try:
+                  data = json.loads(fetch('serpapi.com', '/search.json?' + query, 'application/json'))
+              except ValueError:
+                  stop('SerpApi returned invalid JSON.')
+              params = data.get('search_parameters', {})
+              if (data.get('error') or data.get('search_metadata', {}).get('status') != 'Success'
+                      or params.get('engine') != 'google_scholar_author' or params.get('author_id') != profile):
+                  stop('SerpApi did not confirm a successful search for this Scholar profile.')
+              for article in data.get('articles', []):
+                  cited = article.get('cited_by') or {}
+                  link = cited.get('link') or cited.get('serpapi_link') or ''
+                  yield article.get('citation_id', ''), cited.get('value'), link
+
+          class ProfileTable(HTMLParser):
+              """Read only the publication IDs and citation cells on the public author page."""
+              def __init__(self):
+                  super().__init__()
+                  self.rows = []
+                  self.row = None
+                  self.in_count = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  classes = attrs.get('class', '').split()
+                  if tag == 'tr' and 'gsc_a_tr' in classes:
+                      self.row = {}
+                  if self.row is None or tag != 'a':
+                      return
+                  href = attrs.get('href') or ''
+                  if 'gsc_a_at' in classes:
+                      self.row['id'] = parse_qs(urlsplit(href).query).get('citation_for_view', [''])[0]
+                  if 'gsc_a_ac' in classes and 'href' in attrs:
+                      self.in_count = True
+                      self.row.update(link=href, label='')
+
+              def handle_data(self, text):
+                  if self.row is not None and self.in_count:
+                      self.row['label'] += text
+
+              def handle_endtag(self, tag):
+                  if tag in ('a', 'tr'):
+                      self.in_count = False
+                  if tag != 'tr' or self.row is None:
+                      return
+                  row, self.row = self.row, None
+                  if 'id' not in row or 'label' not in row:
+                      return
+                  label = row['label'].strip()
+                  if not label:
+                      count = 0
+                  elif re.fullmatch(r'0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+', label):
+                      count = int(label.replace(',', ''))
+                  else:
+                      return
+                  self.rows.append((row['id'], count, row['link']))
+
+          def from_profile():
+              parser = ProfileTable()
+              parser.feed(fetch('scholar.google.com', '/citations?user=' + profile, 'text/html'))
+              parser.close()
+              return parser.rows
 
           results = {}
-          for article in data.get('articles', []):
-              owner, _, paper = article.get('citation_id', '').partition(':')
+          for citation_id, count, link in (from_api() if key else from_profile()):
+              owner, _, paper = citation_id.partition(':')
               if owner != profile or paper not in previous:
                   continue
               if paper in results:
                   stop('Duplicate Scholar entry.')
-              cited = article.get('cited_by') or {}
-              count = cited.get('value')
-              link = cited.get('link') or cited.get('serpapi_link') or ''
               # Scholar can omit the cited-by cell for an uncited article.
               if (count is None or type(count) is int and count == 0) and not link and previous[paper]['count'] == 0:
                   results[paper] = {'count': 0, 'cites': ''}
@@ -110,7 +169,7 @@ jobs:
           snapshot['papers'] = {paper: results[paper] for paper in previous}
           snapshot['updated'] = datetime.now(zone).isoformat(timespec='seconds')
           path.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
-          message = f"SerpApi verified {len(results)} Scholar papers at {snapshot['updated']}. Counts changed for {changed}."
+          message = f"{source} verified {len(results)} Scholar papers at {snapshot['updated']}. Counts changed for {changed}."
           print(message)
           summary.write_text(message, encoding='utf-8')
           PY
