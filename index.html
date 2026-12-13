@@ -54,8 +54,8 @@
 
   <link rel="icon" href="/images/favicon.ico">
   <link rel="stylesheet" href="/assets/css/academicons.css">
-  <link rel="stylesheet" href="/assets/css/home.css?v=1797151597">
-  <script src="/assets/js/home.js?v=1797151597" defer></script>
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797152434">
+  <script src="/assets/js/home.js?v=1797152434" defer></script>
 </head>
 <body>
 <a class="skip" href="#publications">Skip to publications</a>
@@ -558,13 +558,28 @@
 </main>
 <footer class="wrap">
   <a href="mailto:liang.zheng@bit.edu.cn">liang.zheng@bit.edu.cn</a>
-  <span id="page-views" data-nosnippet hidden
+  <button type="button" id="stats-info" data-nosnippet hidden aria-haspopup="dialog" aria-controls="stats-dialog">
+    <span id="page-views" hidden
         title="English and Chinese pages combined since December 13, 2026">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
     Page views <strong></strong>
-  </span>
+    </span>
+    <span id="stats-label">About page views</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v1"/></svg>
+  </button>
   <a href="#about-me">Back to top ↑</a>
 </footer>
 <dialog aria-labelledby="caption"><form method="dialog"><button aria-label="Close">×</button></form><p id="caption"></p><img alt=""><textarea readonly aria-label="Citation" hidden></textarea></dialog>
+<dialog id="stats-dialog" aria-labelledby="stats-title">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+
+  <h3 id="stats-title">About page views</h3>
+  <p>Views since December 13, 2026 include both languages. Refreshing or switching languages counts as another view.</p>
+  <p>To estimate visitors and their regions, the analytics service uses the network IP address to infer an approximate location and generate a keyed digest for deduplication. The database retains the date, region, digest and view count indefinitely. It does not store raw IP addresses or use device location. The site owner can view aggregate reports.</p>
+  <p>The service runs on ChatGPT Sites and Cloudflare. Opt out of future counts in this browser below. Your preference stays on this device. For questions, <a href="mailto:liang.zheng@bit.edu.cn">contact the site owner</a>.</p>
+
+  <label><input type="checkbox" id="stats-opt-out"> Exclude future visits from this browser</label>
+  <p id="stats-note" role="status" hidden></p>
+</dialog>
 </body>
 </html>

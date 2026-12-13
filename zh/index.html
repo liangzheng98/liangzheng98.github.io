@@ -54,8 +54,8 @@
 
   <link rel="icon" href="/images/favicon.ico">
   <link rel="stylesheet" href="/assets/css/academicons.css">
-  <link rel="stylesheet" href="/assets/css/home.css?v=1797151597">
-  <script src="/assets/js/home.js?v=1797151597" defer></script>
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797152434">
+  <script src="/assets/js/home.js?v=1797152434" defer></script>
 </head>
 <body>
 <a class="skip" href="#publications">跳至学术论文</a>
@@ -558,13 +558,28 @@
 </main>
 <footer class="wrap">
   <a href="mailto:liang.zheng@bit.edu.cn">liang.zheng@bit.edu.cn</a>
-  <span id="page-views" data-nosnippet hidden
+  <button type="button" id="stats-info" data-nosnippet hidden aria-haspopup="dialog" aria-controls="stats-dialog">
+    <span id="page-views" hidden
         title="中英文主页合计，自 2026 年 12 月 13 日起统计">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
     累计访问量 <strong></strong>
-  </span>
+    </span>
+    <span id="stats-label">访问统计说明</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v1"/></svg>
+  </button>
   <a href="#about-me">返回顶部 ↑</a>
 </footer>
 <dialog aria-labelledby="caption"><form method="dialog"><button aria-label="关闭">×</button></form><p id="caption"></p><img alt=""><textarea readonly aria-label="引用文本" hidden></textarea></dialog>
+<dialog id="stats-dialog" aria-labelledby="stats-title">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+
+  <h3 id="stats-title">访问统计说明</h3>
+  <p>自 2026 年 12 月 13 日起，中英文主页合计浏览次数。刷新和切换语言会再次计数。</p>
+  <p>为估算访客数和地区分布，统计服务在处理请求时根据网络出口 IP 推算大致地区，并使用密钥生成去重摘要。统计库长期保存日期、地区、摘要和浏览次数，不保存原始 IP，不读取设备定位。站长可以查看汇总报表。</p>
+  <p>统计服务托管在 ChatGPT Sites 和 Cloudflare 上。你可以在此浏览器中停止后续统计，选择仅保存在本机。有关统计数据的问题，请<a href="mailto:liang.zheng@bit.edu.cn">联系站长</a>。</p>
+
+  <label><input type="checkbox" id="stats-opt-out"> 不再统计此浏览器的访问</label>
+  <p id="stats-note" role="status" hidden></p>
+</dialog>
 </body>
 </html>
