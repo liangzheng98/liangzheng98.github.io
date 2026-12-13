@@ -29,7 +29,8 @@ const sections = all('main section');
 const anchors = all('#nav a');
 function highlight() {
   const bottom = window.innerHeight + scrollY >= root.scrollHeight - 3;
-  const current = bottom ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top <= 125).pop() || sections[0];
+  const readingLine = Math.max(125, innerHeight / 3);
+  const current = bottom ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top <= readingLine).pop() || sections[0];
   for (const a of anchors) {
     if (a.hash === '#' + current.id) a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
@@ -83,7 +84,7 @@ function renderLists() {
   }
   one('#empty').hidden = results.length > 0;
   paginate('publications', results, 4, params.get('papers'), page => navigate('publications', {papers: page}));
-  paginate('news', news, 3, params.get('news'), page => navigate('news', {news: page}));
+  paginate('news', news, 5, params.get('news'), page => navigate('news', {news: page}));
   highlight();
 }
 
@@ -97,8 +98,11 @@ function paginate(sectionId, results, maxPageSize, requested, goTo) {
   const pages = Math.ceil(count / maxPageSize);
   const page = Math.max(1, Math.min(pages, parseInt(requested, 10) || 1));
   // Share grid rows across pages so line wrapping never moves the pager.
-  // Distribute partial results evenly to avoid a large gap on the last page.
-  const boundary = n => pages ? Math.ceil(n * count / pages) : 0;
+  // News fills each page in order. Balance filtered publication pages.
+  const boundary = n => {
+    if (!pages) return 0;
+    return sectionId === 'news' ? Math.min(n * maxPageSize, count) : Math.ceil(n * count / pages);
+  };
   // Split the height evenly between items on shorter pages, too.
   const fullSize = boundary(1);
   const shortSize = count - boundary(pages - 1);
@@ -181,9 +185,12 @@ function setLanguage(useChinese) {
 function readingAnchor() {
   if (scrollY < 1) return null;
   const top = one('header').getBoundingClientRect().bottom;
-  for (const pager of all('.pagination:not([hidden])')) {
+  const visiblePagers = all('.pagination:not([hidden])').filter(pager => {
     const bar = pager.getBoundingClientRect();
-    if (bar.bottom > top && bar.bottom <= innerHeight) return pager;
+    return bar.bottom > top && bar.bottom <= innerHeight;
+  });
+  if (visiblePagers.length) {
+    return visiblePagers.find(pager => pager.closest('section').id === location.hash.slice(1)) || visiblePagers[0];
   }
   return all('main h2, .themes article, .tools, .paper:not([inert]), .entry:not([inert])').find(node => {
     const rect = node.getBoundingClientRect();
