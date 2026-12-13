@@ -22,12 +22,12 @@ header{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px so
 #nav a{position:relative;display:grid;align-items:center;height:100%}
 #nav a[aria-current]{color:var(--accent)}
 #nav a[aria-current]:after{content:"";position:absolute;bottom:-1px;width:100%;height:3px;background:currentColor}
-.bar button{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line)}
-.bar button:hover{background:var(--soft)}
+.bar button,.bar #language{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line)}
+.bar button:hover,.bar #language:hover{background:var(--soft)}
 .bar #language{display:flex;justify-content:center;gap:6px;width:74px;border-radius:20px;font-size:14px;font-weight:600;flex:none}
 #language svg{width:17px;height:17px}
 #language+#theme{margin-left:-20px;flex:none}
-button svg,.contacts svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+button svg,:where(#language) svg,.contacts svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 section{padding:46px 0 54px;border-bottom:1px solid var(--line)}
 .hero{display:grid;grid-template-columns:1.65fr 1fr;align-items:center;gap:4%;padding:66px 0 65px}
 .eyebrow{display:flex;align-items:center;gap:12px;color:var(--accent);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.65px}
@@ -131,7 +131,7 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
  .themes{gap:13px}.themes article{padding:21px 18px}
 }
 @media(max-width:800px){
- .bar{gap:10px;height:64px}.bar button{width:36px;height:36px}
+ .bar{gap:10px;height:64px}.bar button,.bar #language{width:36px;height:36px}
  #language+#theme{margin-left:0}.bar #language{width:64px;font-size:13px}
  .js #nav{display:none;position:absolute;top:100%;left:0;right:0;height:auto;background:var(--bg);padding:12px 6%;box-shadow:0 12px 20px var(--shadow)}
  .js #nav.open{display:block}.js #nav a{padding:10px 0}.js #nav a[aria-current]:after{display:none}

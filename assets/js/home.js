@@ -5,11 +5,9 @@ const nav = one('#nav');
 const menu = one('#menu');
 const theme = one('#theme');
 const language = one('#language');
-const textPairs = all('[data-zh]').map(node => [node, node.textContent]);
-const labelPairs = all('[data-zh-label]').map(node => [node, node.getAttribute('aria-label')]);
-let chinese = false;
+const chinese = root.lang === 'zh-CN';
 root.classList.add('js');
-menu.hidden = theme.hidden = language.hidden = false;
+menu.hidden = theme.hidden = false;
 
 function setMenu(open) {
   nav.classList.toggle('open', open);
@@ -214,22 +212,6 @@ async function refreshCitations() {
   } catch { /* The dated snapshot remains visible when GitHub is unreachable. */ }
 }
 
-function setLanguage(useChinese) {
-  chinese = useChinese;
-  root.lang = chinese ? 'zh-CN' : 'en';
-  language.lang = one('.alt-name').lang = chinese ? 'en' : 'zh-CN';
-  for (const [node, english] of textPairs) node.textContent = chinese ? node.dataset.zh : english;
-  for (const [node, english] of labelPairs) {
-    const label = chinese ? node.dataset.zhLabel : english;
-    node.setAttribute('aria-label', label);
-    if (node.hasAttribute('title')) node.title = label;
-  }
-  one('.portrait img').alt = chinese ? '郑良' : 'Liang Zheng';
-  updateThemeLabel();
-  labelCitations();
-  renderLists();
-}
-
 // Keep the item being read in place when translated sections above it reflow.
 function readingAnchor() {
   if (scrollY < 1) return null;
@@ -241,22 +223,40 @@ function readingAnchor() {
   if (visiblePagers.length) {
     return visiblePagers.find(pager => pager.closest('section').id === location.hash.slice(1)) || visiblePagers[0];
   }
-  return all('main h2, .themes article, .tools, .paper:not([inert]), .entry:not([inert])').find(node => {
+  return all('main h2, .themes article, .tools, .paper:not([inert]):not([hidden]), .entry:not([inert])').find(node => {
     const rect = node.getBoundingClientRect();
     return rect.bottom > top && rect.top < innerHeight;
   });
 }
-language.onclick = () => {
+// Keep the language link usable without JavaScript. Carry filters and the
+// reading position across the two independently addressable documents.
+const readingItems = () => all('main h2, .themes article, .tools, .paper, .entry, .pagination');
+language.onclick = event => {
+  language.search = location.search;
+  language.hash = location.hash;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const anchor = readingAnchor();
-  const before = anchor?.getBoundingClientRect().top;
-  setLanguage(!chinese);
-  if (anchor) window.scrollBy({top: anchor.getBoundingClientRect().top - before, behavior: 'instant'});
-  try { localStorage.setItem('language', root.lang); } catch {}
-  highlight();
+  if (!anchor) return;
+  try {
+    sessionStorage.setItem('language-position', JSON.stringify({
+      url: language.href, item: readingItems().indexOf(anchor), top: anchor.getBoundingClientRect().top
+    }));
+  } catch { /* The URL still preserves the selected section and filters. */ }
 };
-let savedLanguage;
-try { savedLanguage = localStorage.getItem('language'); } catch {}
-setLanguage(savedLanguage === 'zh-CN');
+window.addEventListener('pageshow', () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('language-position'));
+    sessionStorage.removeItem('language-position');
+    if (saved?.url !== location.href) return;
+    const item = readingItems()[saved.item];
+    // Wait for the browser to finish scrolling to the URL fragment.
+    if (item) requestAnimationFrame(() => {
+      scrollBy({top: item.getBoundingClientRect().top - saved.top, behavior: 'instant'});
+    });
+  } catch { /* Storage may be disabled. */ }
+});
+labelCitations();
+renderLists();
 refreshCitations();
 
 const modal = one('dialog');
@@ -283,6 +283,7 @@ for (const paper of papers) {
     show(title, figure.href);
   };
   const button = paper.querySelector('.cite');
+  const copyLabel = button.textContent;
   button.hidden = false;
   button.onclick = async () => {
     const [authors, venue] = paper.querySelectorAll('p');
@@ -291,9 +292,9 @@ for (const paper of papers) {
     try {
       await navigator.clipboard.writeText(citation);
       button.textContent = chinese ? '已复制 ✓' : 'Copied ✓';
-      setTimeout(() => { button.textContent = chinese ? button.dataset.zh : 'Copy citation'; }, 1800);
+      setTimeout(() => { button.textContent = copyLabel; }, 1800);
     } catch {
-      show(chinese ? button.dataset.zh : 'Copy citation', null, citation);
+      show(copyLabel, null, citation);
     }
   };
 }
