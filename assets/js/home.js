@@ -285,35 +285,13 @@ refreshCitations();
 // One shared page view per production document load. Filtering and pagination
 // only change history, so they never make another request.
 async function countPageView() {
-  const info = one('#stats-info');
-  const dialog = one('#stats-dialog');
-  const optOut = one('#stats-opt-out');
-  const note = one('#stats-note');
-  const preference = 'exclude-page-views';
-  info.hidden = false;
-  info.onclick = () => dialog.showModal();
-  function notify(message) {
-    note.textContent = message;
-    note.hidden = false;
-  }
-  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') {
-    optOut.checked = optOut.disabled = true;
-    notify(chinese ? '已遵循浏览器的隐私设置。' : 'Your browser privacy preference is active.');
-    return;
-  }
-  try { optOut.checked = localStorage.getItem(preference) === '1'; } catch {}
-  optOut.onchange = () => {
-    try {
-      if (optOut.checked) localStorage.setItem(preference, '1');
-      else localStorage.removeItem(preference);
-      notify(chinese ? '设置已保存，下次打开页面时生效。' : 'Saved. Applies from your next page load.');
-    } catch {
-      optOut.checked = !optOut.checked;
-      notify(chinese ? '浏览器未允许保存设置。' : 'The browser blocked saving this preference.');
-    }
-  };
-  if (optOut.checked || location.origin !== 'https://liangzheng98.github.io' ||
+  if (location.origin !== 'https://liangzheng98.github.io' ||
+      navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
       /bot\b|crawler|spider|Google-InspectionTool|HeadlessChrome/i.test(navigator.userAgent)) return;
+  // Honor opt-outs saved before the footer controls were removed.
+  try {
+    if (localStorage.getItem('exclude-page-views') === '1') return;
+  } catch { /* Storage may be unavailable. */ }
   try {
     // Report the visit without reading or rendering the running total.
     await fetch('https://lz98-profile-stats-82a48.chippersouffle8.chatgpt.site/v1/view', {
