@@ -91,13 +91,13 @@ jobs:
 
 
           # Fetch just the public author page. Never query individual citing-result pages.
-          url = f'https://scholar.google.com/citations?user={profile}&hl=en&pagesize=100'
+          url = f'https://scholar.google.com/citations?user={profile}'
           request = Request(url, headers={'User-Agent': 'LiangZhengHomepage/1.0 (+https://liangzheng98.github.io/)'})
           parser = ScholarTable()
           with urlopen(request, timeout=30) as response:
               if urlsplit(response.geturl()).hostname != 'scholar.google.com':
                   raise ValueError('Unexpected redirect. The previous snapshot is retained.')
-              parser.feed(response.read(2000000).decode('utf-8'))
+              parser.feed(response.read(2000000).decode(response.headers.get_content_charset() or 'utf-8'))
           parser.close()
           if parser.results.keys() != snapshot['papers'].keys():
               raise ValueError('Scholar did not return every tracked paper. The previous snapshot is retained.')
