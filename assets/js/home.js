@@ -285,9 +285,6 @@ refreshCitations();
 // One shared page view per production document load. Filtering and pagination
 // only change history, so they never make another request.
 async function countPageView() {
-  const views = one('#page-views');
-  if (!views || location.origin !== 'https://liangzheng98.github.io' ||
-      /bot\b|crawler|spider|Google-InspectionTool|HeadlessChrome/i.test(navigator.userAgent)) return;
   const info = one('#stats-info');
   const dialog = one('#stats-dialog');
   const optOut = one('#stats-opt-out');
@@ -315,20 +312,15 @@ async function countPageView() {
       notify(chinese ? '浏览器未允许保存设置。' : 'The browser blocked saving this preference.');
     }
   };
-  if (optOut.checked) return;
+  if (optOut.checked || location.origin !== 'https://liangzheng98.github.io' ||
+      /bot\b|crawler|spider|Google-InspectionTool|HeadlessChrome/i.test(navigator.userAgent)) return;
   try {
-    const response = await fetch('https://lz98-profile-stats-82a48.chippersouffle8.chatgpt.site/v1/view', {
+    // Report the visit without reading or rendering the running total.
+    await fetch('https://lz98-profile-stats-82a48.chippersouffle8.chatgpt.site/v1/view', {
       method: 'POST', body: 'profile-v1',
       credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
       signal: AbortSignal.timeout(8000)
     });
-    if (!response.ok) return;
-    const {value} = await response.json();
-    const count = Number(value);
-    if (!/^[0-9]+$/.test(String(value)) || !Number.isSafeInteger(count) || count < 1) return;
-    views.querySelector('strong').textContent = count.toLocaleString(root.lang);
-    one('#stats-label').hidden = true;
-    views.hidden = false;
   } catch { /* A failed request may already have counted. Do not retry. */ }
 }
 if (document.prerendering) {
