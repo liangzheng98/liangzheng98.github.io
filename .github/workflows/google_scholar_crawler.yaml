@@ -4,10 +4,11 @@ on:
   schedule:
     - cron: '0 8 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/google_scholar_crawler.yaml'
+    inputs:
+      verify_now:
+        description: 'Recheck even if already verified today (uses one SerpApi search)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,102 +26,93 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: google-scholar-stats
-      - name: Read and validate public citation counts
+      - name: Verify the tracked papers with the SerpApi Google Scholar Author API
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          VERIFY_NOW: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_now }}
         run: |
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import json, os, re
           from datetime import datetime, timedelta, timezone
-          from html.parser import HTMLParser
+          from http.client import HTTPSConnection, HTTPException
           from pathlib import Path
-          from urllib.parse import parse_qs, urlsplit
-          from urllib.error import HTTPError
-          from urllib.request import Request, urlopen
+          from urllib.parse import parse_qs, urlencode, urlsplit
 
           path = Path('gs_data.json')
           snapshot = json.loads(path.read_text(encoding='utf-8'))
-          profile = snapshot['profile']
-          if profile != 'hhi_OaYAAAAJ' or not snapshot['papers']:
+          profile, previous = snapshot['profile'], snapshot['papers']
+          if profile != 'hhi_OaYAAAAJ' or not previous:
               raise ValueError('Unexpected profile or empty paper list')
 
           zone = timezone(timedelta(hours=8))
           summary = Path(os.environ['GITHUB_STEP_SUMMARY'])
           checked = datetime.fromisoformat(snapshot['updated']).astimezone(zone)
-          if checked.date() >= datetime.now(zone).date():
-              message = f"Skipped Scholar request. Counts were already verified at {snapshot['updated']}."
+
+          def stop(reason):
+              message = f"{reason} Kept the last verified data from {checked.isoformat()}."
+              summary.write_text(message, encoding='utf-8')
+              raise SystemExit(message)
+
+          if os.environ.get('VERIFY_NOW') != 'true' and checked.date() >= datetime.now(zone).date():
+              message = f"Skipped the API call. Already verified at {checked.isoformat()}."
               summary.write_text(message, encoding='utf-8')
               print(message)
               raise SystemExit(0)
 
+          key = os.environ.pop('SERPAPI_KEY', '').strip()
+          if not key:
+              stop('Set the SERPAPI_KEY repository secret in Actions settings.')
 
-          class ScholarTable(HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.results = {}
-                  self.row = None
-                  self.read_count = False
-
-              def handle_starttag(self, tag, attrs):
-                  attrs = dict(attrs)
-                  classes = attrs.get('class', '').split()
-                  if tag == 'tr' and 'gsc_a_tr' in classes:
-                      self.row = {}
-                  if self.row is None or tag != 'a':
-                      return
-                  params = parse_qs(urlsplit(attrs.get('href', '')).query)
-                  if 'gsc_a_at' in classes:
-                      author, _, key = params.get('citation_for_view', [''])[0].partition(':')
-                      if author == profile and key in snapshot['papers']:
-                          self.row['key'] = key
-                  if 'gsc_a_ac' in classes and 'href' in attrs:
-                      self.read_count = True
-                      self.row['cites'] = params.get('cites', [''])[0]
-                      self.row['label'] = ''
-
-              def handle_data(self, text):
-                  if self.read_count and self.row is not None:
-                      self.row['label'] += text
-
-              def handle_endtag(self, tag):
-                  if tag == 'a':
-                      self.read_count = False
-                  if tag != 'tr' or self.row is None:
-                      return
-                  row, self.row = self.row, None
-                  if 'key' not in row:
-                      return
-                  key, cites, label = row['key'], row['cites'], row['label'].strip()
-                  if key in self.results:
-                      raise ValueError('Duplicate Scholar entry')
-                  if label in ('', '0') and not cites and snapshot['papers'][key]['count'] == 0:
-                      count = 0
-                  elif re.fullmatch(r'[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+', label) and re.fullmatch(r'[0-9]+(?:,[0-9]+)*', cites):
-                      count = int(label.replace(',', ''))
-                  else:
-                      raise ValueError('Incomplete citation cell. The previous snapshot is retained.')
-                  self.results[key] = {'count': count, 'cites': cites}
-
-
-          # Fetch just the public author page. Never query individual citing-result pages.
-          url = f'https://scholar.google.com/citations?user={profile}'
-          request = Request(url, headers={'User-Agent': 'LiangZhengHomepage/1.0 (+https://liangzheng98.github.io/)'})
-          parser = ScholarTable()
+          # One author request per update. Never log the query, headers or raw response.
+          query = urlencode(dict(engine='google_scholar_author', author_id=profile,
+                                 hl='en', num=100, api_key=key))
+          connection = HTTPSConnection('serpapi.com', timeout=60)
           try:
-              response = urlopen(request, timeout=30)
-          except HTTPError as error:
-              summary.write_text(f"Scholar returned HTTP {error.code}. Kept the last verified counts from {snapshot['updated']}.", encoding='utf-8')
-              raise
-          with response:
-              if urlsplit(response.geturl()).hostname != 'scholar.google.com':
-                  raise ValueError('Unexpected redirect. The previous snapshot is retained.')
-              parser.feed(response.read(2000000).decode(response.headers.get_content_charset() or 'utf-8'))
-          parser.close()
-          if parser.results.keys() != snapshot['papers'].keys():
-              raise ValueError('Scholar did not return every tracked paper. The previous snapshot is retained.')
-          snapshot['papers'] = {key: parser.results[key] for key in snapshot['papers']}
+              connection.request('GET', '/search.json?' + query, headers={'Accept': 'application/json'})
+              response = connection.getresponse()
+              if response.status != 200:
+                  stop(f"SerpApi returned HTTP {response.status}. Check the API key and search allowance.")
+              data = json.loads(response.read(2000000))
+          except (OSError, HTTPException, ValueError):
+              stop('SerpApi could not be reached or returned invalid JSON.')
+          finally:
+              connection.close()
+
+          params = data.get('search_parameters', {})
+          if (data.get('error') or data.get('search_metadata', {}).get('status') != 'Success'
+                  or params.get('engine') != 'google_scholar_author' or params.get('author_id') != profile):
+              stop('SerpApi did not confirm a successful search for this Scholar profile.')
+
+          results = {}
+          for article in data.get('articles', []):
+              owner, _, paper = article.get('citation_id', '').partition(':')
+              if owner != profile or paper not in previous:
+                  continue
+              if paper in results:
+                  stop('Duplicate Scholar entry.')
+              cited = article.get('cited_by') or {}
+              count = cited.get('value')
+              link = cited.get('link') or cited.get('serpapi_link') or ''
+              # Scholar can omit the cited-by cell for an uncited article.
+              if (count is None or type(count) is int and count == 0) and not link and previous[paper]['count'] == 0:
+                  results[paper] = {'count': 0, 'cites': ''}
+                  continue
+              if type(count) is not int or not 0 < count <= 2**53 - 1:
+                  stop(f'Invalid or missing citation count for {paper}.')
+              cites = parse_qs(urlsplit(link).query).get('cites', [''])[0]
+              if not re.fullmatch(r'[0-9]+(?:,[0-9]+)*', cites):
+                  stop(f'Invalid citing-record link for {paper}.')
+              results[paper] = {'count': count, 'cites': cites}
+
+          if results.keys() != previous.keys():
+              stop(f'Matched only {len(results)} of {len(previous)} papers. Check for merged Scholar entries.')
+          changed = sum(results[paper]['count'] != previous[paper]['count'] for paper in previous)
+          snapshot['papers'] = {paper: results[paper] for paper in previous}
           snapshot['updated'] = datetime.now(zone).isoformat(timespec='seconds')
           path.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
-          summary.write_text(f"Verified {len(parser.results)} Scholar entries at {snapshot['updated']}.", encoding='utf-8')
-          print(f"Verified {len(parser.results)} papers at {snapshot['updated']}")
+          message = f"SerpApi verified {len(results)} Scholar papers at {snapshot['updated']}. Counts changed for {changed}."
+          print(message)
+          summary.write_text(message, encoding='utf-8')
           PY
       - name: Publish the verified snapshot only
         run: |
