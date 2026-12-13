@@ -68,7 +68,21 @@ const scholarLinks = all('.scholar-count');
 const year = one('#year');
 const filters = all('#filters button');
 one('.tools').hidden = false;
-one('#news output').hidden = false;
+
+function pageSizeControl(id, param) {
+  const select = one(id);
+  select.closest('.list-options').hidden = false;
+  const allowed = new Set(Array.from(select.options, option => option.value));
+  // Retain the initial preference for history entries without a size in their URL.
+  let initial = select.value;
+  try {
+    const saved = localStorage.getItem(param);
+    if (allowed.has(saved)) initial = saved;
+  } catch { /* URL navigation still works without browser storage. */ }
+  return {select, param, initial, allowed};
+}
+const paperSize = pageSizeControl('#paper-size', 'paperSize');
+const newsSize = pageSizeControl('#news-size', 'newsSize');
 
 function renderLists() {
   const params = new URLSearchParams(location.search);
@@ -83,38 +97,47 @@ function renderLists() {
     if (!paper.hidden) results.push(paper);
   }
   one('#empty').hidden = results.length > 0;
-  paginate('publications', results, 4, params.get('papers'), page => navigate('publications', {papers: page}));
-  paginate('news', news, 5, params.get('news'), page => navigate('news', {news: page}));
+  paginate('publications', results, 'papers', paperSize, params);
+  paginate('news', news, 'news', newsSize, params);
   highlight();
 }
 
-function paginate(sectionId, results, maxPageSize, requested, goTo) {
+function paginate(sectionId, results, pageKey, control, params) {
   const section = document.getElementById(sectionId);
   const pager = section.querySelector('.pagination');
   const numbers = pager.querySelector('.page-numbers');
   const prev = pager.querySelector('.prev-page');
   const next = pager.querySelector('.next-page');
   const count = results.length;
-  const pages = Math.ceil(count / maxPageSize);
-  const page = Math.max(1, Math.min(pages, parseInt(requested, 10) || 1));
-  // Share grid rows across pages so line wrapping never moves the pager.
-  // News fills each page in order. Balance filtered publication pages.
-  const boundary = n => {
-    if (!pages) return 0;
-    return sectionId === 'news' ? Math.min(n * maxPageSize, count) : Math.ceil(n * count / pages);
+  const {select, param, initial, allowed} = control;
+  const requested = params.get(param);
+  select.value = allowed.has(requested) ? requested : initial;
+  const pageSize = Number(select.value);
+  const pages = Math.ceil(count / pageSize);
+  const page = Math.max(1, Math.min(pages, parseInt(params.get(pageKey), 10) || 1));
+  const start = (page - 1) * pageSize;
+  const end = Math.min(start + pageSize, count);
+  select.onchange = () => {
+    // Keep the first visible item on the new page, including within filtered results.
+    const newPage = Math.floor(start / Number(select.value)) + 1;
+    try { localStorage.setItem(param, select.value); } catch {}
+    navigate(sectionId, {[param]: select.value, [pageKey]: newPage});
   };
-  // Split the height evenly between items on shorter pages, too.
-  const fullSize = boundary(1);
-  const shortSize = count - boundary(pages - 1);
-  for (let i = 0; i < pages; i++) {
-    const items = results.slice(boundary(i), boundary(i + 1));
-    const span = fullSize === shortSize ? 1 : items.length === fullSize ? shortSize : fullSize;
-    items.forEach((item, row) => {
-      item.style.gridRow = (row * span + 1) + ' / span ' + span;
-      item.toggleAttribute('inert', i !== page - 1);
-    });
-  }
-  const range = pages > 1 ? (boundary(page - 1) + 1) + '–' + boundary(page) : '';
+  const goTo = target => {
+    const top = pager.getBoundingClientRect().top;
+    navigate(sectionId, {[pageKey]: target, [param]: select.value});
+    // Keep the pager under the pointer when the last page has fewer rows.
+    const shift = pager.getBoundingClientRect().top - top;
+    if (shift) scrollBy({top: shift, behavior: 'instant'});
+  };
+  // Overlay matching rows so different title lengths do not move the controls.
+  results.forEach((item, i) => {
+    const row = i % pageSize;
+    item.hidden = row >= end - start;
+    item.style.gridRow = row + 1;
+    item.toggleAttribute('inert', i < start || i >= end);
+  });
+  const range = pages <= 1 ? '' : end === start + 1 ? String(end) : (start + 1) + '–' + end;
   const [unit, noun] = sectionId === 'news' ? ['条', 'update'] : ['篇', 'paper'];
   section.querySelector('output').textContent = chinese
     ? (range ? '第 ' + range + ' ' + unit + '，' : '') + '共 ' + count + ' ' + unit

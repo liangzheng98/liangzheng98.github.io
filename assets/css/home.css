@@ -71,15 +71,18 @@ h3{font-size:19px;line-height:1.35;letter-spacing:-.02em;font-weight:650}
 .themes p{margin-top:9px;font-size:15px;line-height:1.6}
 .tools{gap:16px;font-size:14px;flex-wrap:wrap;margin-bottom:16px}
 #filters{gap:5px}
-.tools button,.tools select{padding:7px 14px;border:1px solid var(--line);border-radius:7px;font-weight:600}
+.tools button,.tools select,.page-size select{padding:7px 14px;border:1px solid var(--line);border-radius:7px;font-weight:600}
 .tools button[aria-pressed=true]{background:var(--soft);border-color:var(--soft);color:var(--accent)}
-.tools select{background:var(--bg)}
-output{margin-left:auto;font-variant-numeric:tabular-nums}
+.tools select,.page-size select{background:var(--bg)}
+.list-options,.page-size{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.list-options{gap:18px;margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums}
+.page-size select{padding-inline:9px;min-width:62px}
+.page-size select:hover,.tools select:hover{border-color:var(--accent)}
 .news-heading,.publication-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:27px}
 .news-heading h2,.publication-heading h2{margin:0}
 .scholar-source{font-size:13px;font-variant-numeric:tabular-nums}
 .scholar-source a:hover{text-decoration:underline;text-underline-offset:3px}
-.news-heading output{font-size:14px}
+.news-heading{flex-wrap:wrap}
 .paper-list,.news-list{display:grid;overflow-anchor:none}
 .paper-list .paper,.news-list .entry{grid-column:1}
 .paper-list .paper{align-content:start}
@@ -159,8 +162,9 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
  .contacts a:first-child{grid-column:1/-1}
  .contacts a{font-size:13px;padding:7px 3px}.themes article{display:block;padding:22px}
  .diagram{margin:0 auto 16px;height:54px}.tools{font-size:13px}.tools button,.tools select{padding:7px 8px}
- .tools output{width:100%;margin-top:6px}.paper h3{font-size:17px}.actions{column-gap:14px}.paper p{font-size:14px}
- .news-heading output{font-size:13px}
+ .list-options{width:100%;gap:6px;justify-content:space-between;font-size:13px;flex-wrap:wrap}
+ .page-size{gap:6px}.page-size select{padding:7px 8px}
+ .paper h3{font-size:17px}.actions{column-gap:14px}.paper p{font-size:14px}
  .publication-heading{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:15px}
  .scholar-source{font-size:12px}
  .pagination{gap:8px;padding-top:18px}.pagination>button{min-width:40px}.pagination span{display:none}

@@ -54,8 +54,8 @@
 
   <link rel="icon" href="/images/favicon.ico">
   <link rel="stylesheet" href="/assets/css/academicons.css">
-  <link rel="stylesheet" href="/assets/css/home.css?v=1797150683">
-  <script src="/assets/js/home.js?v=1797150683" defer></script>
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797151532">
+  <script src="/assets/js/home.js?v=1797151532" defer></script>
 </head>
 <body>
 <a class="skip" href="#publications">Skip to publications</a>
@@ -139,9 +139,21 @@
       <select aria-label="Publication year" id="year"><option value="">All years</option>
         <option>2026</option><option>2025</option><option>2024</option><option>2023</option>
       </select>
-      <output aria-live="polite" aria-atomic="true"></output>
+      <div class="list-options" hidden>
+  <output aria-live="polite" aria-atomic="true"></output>
+  <label class="page-size">
+    Per page
+    <select id="paper-size" aria-controls="paper-list"
+            aria-label="Papers per page">
+      <option value="5" selected>5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+    </select>
+  </label>
+</div>
+
     </div>
-    <div class="paper-list">
+    <div class="paper-list" id="paper-list">
     <article class="paper" data-year="2026" data-first="yes">
       <div class="label">JMS<span lang="en">Apr 2026</span><small>First author</small>
       </div>
@@ -452,9 +464,21 @@
   <section id="news">
     <div class="news-heading">
       <h2>News</h2>
-      <output aria-live="polite" aria-atomic="true" hidden></output>
+      <div class="list-options" hidden>
+  <output aria-live="polite" aria-atomic="true"></output>
+  <label class="page-size">
+    Per page
+    <select id="news-size" aria-controls="news-list"
+            aria-label="Updates per page">
+      <option value="5" selected>5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+    </select>
+  </label>
+</div>
+
     </div>
-    <div class="news-list">
+    <div class="news-list" id="news-list">
       <div class="entry">
         <time datetime="2026-05-03">May 2026</time>
         <p><span>Our paper on accounting for AGV travel time in flexible job shop schedules was accepted by </span><a lang="en" href="https://doi.org/10.1007/s10696-026-09679-0">Flexible Services and Manufacturing Journal</a><span>.</span></p>
