@@ -1,0 +1,69 @@
+name: Notify IndexNow
+on:
+  push:
+    branches: [main]
+    paths: [index.html, zh/index.html, indexnow.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-profiles
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    if: github.repository == 'liangzheng98/liangzheng98.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify published files and notify search engines
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, time
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          host = "liangzheng98.github.io"
+          root = "https://" + host + "/"
+          key = Path("indexnow.txt").read_text().strip()
+          assert re.fullmatch("[0-9a-f]{32}", key)
+          pages = {"index.html": root, "zh/index.html": root + "zh/"}
+          before = os.environ.get("BEFORE")
+          if before and subprocess.run(["git", "cat-file", "-e", before]).returncode == 0:
+              changed = subprocess.check_output(["git", "diff", "--name-only", before, "HEAD"], text=True).splitlines()
+              if "indexnow.txt" not in changed:
+                  pages = {p: u for p, u in pages.items() if p in changed}
+          if not pages:
+              raise SystemExit(0)
+
+          files = {"indexnow.txt": root + "indexnow.txt", **pages}
+          deadline = time.monotonic() + 450
+          while True:
+              try:
+                  for path, url in files.items():
+                      with urlopen(Request(url, headers={"Cache-Control": "no-cache"}), timeout=15) as response:
+                          if response.read().replace(b"\r\n", b"\n") != Path(path).read_bytes().replace(b"\r\n", b"\n"):
+                              raise ValueError("Waiting for " + path)
+                  break
+              except (OSError, ValueError) as exc:
+                  if time.monotonic() > deadline:
+                      raise
+                  print(exc, flush=True)
+                  time.sleep(15)
+
+          payload = {"host": host, "key": key, "keyLocation": files["indexnow.txt"], "urlList": list(pages.values())}
+          request = Request("https://api.indexnow.org/indexnow", data=json.dumps(payload).encode(),
+                            headers={"Content-Type": "application/json; charset=utf-8"})
+          with urlopen(request, timeout=30) as response:
+              print("IndexNow", response.status, payload["urlList"])
+              if response.status not in (200, 202):
+                  raise SystemExit(1)
+          PY
