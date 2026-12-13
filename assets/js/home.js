@@ -282,6 +282,31 @@ labelCitations();
 renderLists();
 refreshCitations();
 
+// One shared page view per production document load. Filtering and pagination
+// only change history, so they never make another request.
+async function countPageView() {
+  const views = one('#page-views');
+  if (!views || location.origin !== 'https://liangzheng98.github.io' ||
+      /bot\b|crawler|spider|Google-InspectionTool|HeadlessChrome/i.test(navigator.userAgent)) return;
+  try {
+    const response = await fetch('https://countapi.mileshilliard.com/api/v1/hit/lz98_home_82a484719425', {
+      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) return;
+    const {value} = await response.json();
+    const count = Number(value);
+    if (!/^[0-9]+$/.test(String(value)) || !Number.isSafeInteger(count) || count < 1) return;
+    views.querySelector('strong').textContent = count.toLocaleString(root.lang);
+    views.hidden = false;
+  } catch { /* A failed request may already have counted. Do not retry. */ }
+}
+if (document.prerendering) {
+  document.addEventListener('prerenderingchange', countPageView, {once: true});
+} else {
+  countPageView();
+}
+
 const modal = one('dialog');
 function show(title, image, citation) {
   one('#caption').textContent = title;
