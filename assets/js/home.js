@@ -335,7 +335,9 @@ for (const paper of papers) {
   button.hidden = false;
   button.onclick = async () => {
     const [authors, venue] = paper.querySelectorAll('p');
-    const citation = authors.textContent + ' (' + paper.dataset.year + '). ' + title + '. ' +
+    const names = authors.cloneNode(true);
+    names.querySelectorAll('.corresponding').forEach(mark => mark.remove());
+    const citation = names.textContent + ' (' + paper.dataset.year + '). ' + title + '. ' +
       venue.textContent + '. ' + paper.querySelector('h3 a').href;
     try {
       await navigator.clipboard.writeText(citation);

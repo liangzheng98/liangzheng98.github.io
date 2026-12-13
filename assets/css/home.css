@@ -80,7 +80,11 @@ h3{font-size:19px;line-height:1.35;letter-spacing:-.02em;font-weight:650}
 .page-size select:hover,.tools select:hover{border-color:var(--accent)}
 .news-heading,.publication-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:27px}
 .news-heading h2,.publication-heading h2{margin:0}
-.scholar-source{font-size:13px;font-variant-numeric:tabular-nums}
+.publication-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 15px}
+.publication-title small{font-size:13px;white-space:nowrap}
+.publication-title small span,.corresponding{color:var(--accent);font-weight:700}
+.corresponding{font-size:.88em;line-height:0;vertical-align:.23em;margin-left:1px}
+.scholar-source{font-size:13px;font-variant-numeric:tabular-nums;flex-shrink:0}
 .scholar-source a:hover{text-decoration:underline;text-underline-offset:3px}
 .news-heading{flex-wrap:wrap}
 .paper-list,.news-list{display:grid;overflow-anchor:none}
