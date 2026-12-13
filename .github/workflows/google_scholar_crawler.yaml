@@ -1,0 +1,116 @@
+name: Get Citation Data
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/google_scholar_crawler.yaml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: google-scholar-stats
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'liangzheng98/liangzheng98.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: google-scholar-stats
+      - name: Read and validate public citation counts
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from datetime import datetime, timedelta, timezone
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import parse_qs, urlsplit
+          from urllib.request import Request, urlopen
+
+          path = Path('gs_data.json')
+          snapshot = json.loads(path.read_text(encoding='utf-8'))
+          profile = snapshot['profile']
+          if profile != 'hhi_OaYAAAAJ' or not snapshot['papers']:
+              raise ValueError('Unexpected profile or empty paper list')
+
+
+          class ScholarTable(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.results = {}
+                  self.row = None
+                  self.read_count = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  classes = attrs.get('class', '').split()
+                  if tag == 'tr' and 'gsc_a_tr' in classes:
+                      self.row = {}
+                  if self.row is None or tag != 'a':
+                      return
+                  params = parse_qs(urlsplit(attrs.get('href', '')).query)
+                  if 'gsc_a_at' in classes:
+                      author, _, key = params.get('citation_for_view', [''])[0].partition(':')
+                      if author == profile and key in snapshot['papers']:
+                          self.row['key'] = key
+                  if 'gsc_a_ac' in classes and 'href' in attrs:
+                      self.read_count = True
+                      self.row['cites'] = params.get('cites', [''])[0]
+                      self.row['label'] = ''
+
+              def handle_data(self, text):
+                  if self.read_count and self.row is not None:
+                      self.row['label'] += text
+
+              def handle_endtag(self, tag):
+                  if tag == 'a':
+                      self.read_count = False
+                  if tag != 'tr' or self.row is None:
+                      return
+                  row, self.row = self.row, None
+                  if 'key' not in row:
+                      return
+                  key, cites, label = row['key'], row['cites'], row['label'].strip()
+                  if key in self.results:
+                      raise ValueError('Duplicate Scholar entry')
+                  if label in ('', '0') and not cites and snapshot['papers'][key]['count'] == 0:
+                      count = 0
+                  elif re.fullmatch(r'[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+', label) and re.fullmatch(r'[0-9]+(?:,[0-9]+)*', cites):
+                      count = int(label.replace(',', ''))
+                  else:
+                      raise ValueError('Incomplete citation cell. The previous snapshot is retained.')
+                  self.results[key] = {'count': count, 'cites': cites}
+
+
+          # Fetch just the public author page. Never query individual citing-result pages.
+          url = f'https://scholar.google.com/citations?user={profile}&hl=en&pagesize=100'
+          request = Request(url, headers={'User-Agent': 'LiangZhengHomepage/1.0 (+https://liangzheng98.github.io/)'})
+          parser = ScholarTable()
+          with urlopen(request, timeout=30) as response:
+              if urlsplit(response.geturl()).hostname != 'scholar.google.com':
+                  raise ValueError('Unexpected redirect. The previous snapshot is retained.')
+              parser.feed(response.read(2000000).decode('utf-8'))
+          parser.close()
+          if parser.results.keys() != snapshot['papers'].keys():
+              raise ValueError('Scholar did not return every tracked paper. The previous snapshot is retained.')
+          snapshot['papers'] = {key: parser.results[key] for key in snapshot['papers']}
+          snapshot['updated'] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec='seconds')
+          path.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
+          print(f"Verified {len(parser.results)} papers at {snapshot['updated']}")
+          PY
+      - name: Publish the verified snapshot only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- gs_data.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh Google Scholar citation counts"
+          git push origin HEAD:refs/heads/google-scholar-stats

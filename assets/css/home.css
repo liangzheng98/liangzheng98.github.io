@@ -75,8 +75,10 @@ h3{font-size:19px;line-height:1.35;letter-spacing:-.02em;font-weight:650}
 .tools button[aria-pressed=true]{background:var(--soft);border-color:var(--soft);color:var(--accent)}
 .tools select{background:var(--bg)}
 output{margin-left:auto;font-variant-numeric:tabular-nums}
-.news-heading{display:flex;align-items:center;gap:12px;margin-bottom:27px}
-.news-heading h2{margin:0}
+.news-heading,.publication-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:27px}
+.news-heading h2,.publication-heading h2{margin:0}
+.scholar-source{font-size:13px;font-variant-numeric:tabular-nums}
+.scholar-source a:hover{text-decoration:underline;text-underline-offset:3px}
 .news-heading output{font-size:14px}
 .paper-list,.news-list{display:grid;overflow-anchor:none}
 .paper-list .paper,.news-list .entry{grid-column:1}
@@ -96,6 +98,8 @@ output{margin-left:auto;font-variant-numeric:tabular-nums}
 .actions .pdf:hover{color:var(--bg);background:var(--accent);text-decoration:none}
 .pdf svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .actions button{font-weight:inherit}
+.scholar-count{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scholar-count .ai{font-size:17px}
 .pagination{justify-content:center;gap:18px;border-top:1px solid var(--line);padding-top:24px;font-size:14px;font-weight:600}
 .page-numbers,.pagination button{display:flex;align-items:center;justify-content:center;gap:5px}
 .pagination button{min-width:40px;min-height:40px;border-radius:7px;font-variant-numeric:tabular-nums}
@@ -137,7 +141,10 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
  .themes{grid-template-columns:1fr}.themes article{display:grid;grid-template-columns:29% 1fr;column-gap:20px}
  .diagram{grid-row:1/3;margin:auto;width:100%}
  section{padding:35px 0}h2{font-size:31px;margin-bottom:20px}
- .news-heading{margin-bottom:20px}
+ .news-heading,.publication-heading{margin-bottom:20px}
+ .paper{position:relative}
+ .paper:has(.scholar-count) .label{padding-right:108px}
+ .scholar-count{position:absolute;right:0;top:24px;font-size:13px;min-height:24px}
  .paper,.entry,#education .entry{grid-template-columns:1fr;gap:7px}.label span{display:inline;margin-left:9px}
  .label small{margin:0 0 0 9px}
  .entry br{display:none}.entry span{word-spacing:1px}
@@ -154,6 +161,8 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
  .diagram{margin:0 auto 16px;height:54px}.tools{font-size:13px}.tools button,.tools select{padding:7px 8px}
  .tools output{width:100%;margin-top:6px}.paper h3{font-size:17px}.actions{column-gap:14px}.paper p{font-size:14px}
  .news-heading output{font-size:13px}
+ .publication-heading{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:15px}
+ .scholar-source{font-size:12px}
  .pagination{gap:8px;padding-top:18px}.pagination>button{min-width:40px}.pagination span{display:none}
  .pagination button{min-height:44px}
  footer{font-size:13px}
@@ -162,4 +171,7 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
  .bar{gap:7px}.brand{gap:6px}.brand svg{width:27px}
  .bar #language{width:42px}#language svg{display:none}
  .contacts a{gap:5px}.actions{column-gap:10px}.actions .pdf{padding:4px 7px}
+}
+@media(max-width:355px){
+ .label small{display:table;margin:4px 0 0}
 }

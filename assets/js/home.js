@@ -57,7 +57,7 @@ function setDark(dark) {
 }
 let mode;
 try { mode = localStorage.getItem('appearance'); } catch {}
-setDark(mode ? mode === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches);
+setDark(mode === 'dark');
 theme.onclick = () => {
   setDark(!root.classList.contains('dark'));
   try { localStorage.setItem('appearance', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
@@ -65,6 +65,8 @@ theme.onclick = () => {
 
 const papers = all('.paper');
 const news = all('.news-list .entry');
+const scholarSource = one('.scholar-source');
+const scholarLinks = all('.scholar-count');
 const year = one('#year');
 const filters = all('#filters button');
 one('.tools').hidden = false;
@@ -166,6 +168,52 @@ one('#empty button').onclick = () => {
 };
 window.addEventListener('popstate', renderLists);
 
+function labelCitations() {
+  for (const link of scholarLinks) {
+    const count = link.dataset.count;
+    const label = chinese ? '被引 ' + count + ' 次' : 'Cited by ' + count;
+    link.querySelector('span').textContent = label;
+    link.setAttribute('aria-label', 'Google Scholar · ' + label);
+    link.title = 'Google Scholar · ' + label + ' · ' + one('#scholar-date').textContent;
+  }
+}
+
+// The initial HTML is a dated, offline snapshot. Never replace it with a
+// partial response or treat a failed lookup as zero citations.
+function applyCitations(data) {
+  const {profile, updated} = scholarSource.dataset;
+  if (data?.profile !== profile || !/^\d{4}-\d{2}-\d{2}T/.test(data.updated) ||
+      !(Date.parse(data.updated) > Date.parse(updated))) return false;
+  const records = scholarLinks.map(link => data.papers?.[link.dataset.scholarId]);
+  if (!records.every(item => item && Number.isSafeInteger(item.count) && item.count >= 0 &&
+      typeof item.cites === 'string' && (item.count === 0 ? item.cites === '' : /^\d+(,\d+)*$/.test(item.cites)))) return false;
+  const stamp = one('#scholar-date');
+  scholarSource.dataset.updated = data.updated;
+  stamp.dateTime = data.updated;
+  stamp.textContent = data.updated.slice(0, 10);
+  scholarLinks.forEach((link, i) => {
+    const {count, cites} = records[i];
+    link.dataset.count = count;
+    link.href = cites ? 'https://scholar.google.com/scholar?cites=' + cites :
+      'https://scholar.google.com/citations?view_op=view_citation&user=' + profile +
+      '&citation_for_view=' + profile + ':' + link.dataset.scholarId;
+  });
+  labelCitations();
+  return true;
+}
+
+async function refreshCitations() {
+  const cacheKey = 'scholar-' + scholarSource.dataset.profile;
+  try { applyCitations(JSON.parse(localStorage.getItem(cacheKey))); } catch {}
+  const url = 'https://raw.githubusercontent.com/liangzheng98/liangzheng98.github.io/google-scholar-stats/gs_data.json';
+  try {
+    const response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer'});
+    if (!response.ok) return;
+    const data = await response.json();
+    if (applyCitations(data)) localStorage.setItem(cacheKey, JSON.stringify(data));
+  } catch { /* The dated snapshot remains visible when GitHub is unreachable. */ }
+}
+
 function setLanguage(useChinese) {
   chinese = useChinese;
   root.lang = chinese ? 'zh-CN' : 'en';
@@ -178,6 +226,7 @@ function setLanguage(useChinese) {
   }
   one('.portrait img').alt = chinese ? '郑良' : 'Liang Zheng';
   updateThemeLabel();
+  labelCitations();
   renderLists();
 }
 
@@ -208,6 +257,7 @@ language.onclick = () => {
 let savedLanguage;
 try { savedLanguage = localStorage.getItem('language'); } catch {}
 setLanguage(savedLanguage === 'zh-CN');
+refreshCitations();
 
 const modal = one('dialog');
 function show(title, image, citation) {
