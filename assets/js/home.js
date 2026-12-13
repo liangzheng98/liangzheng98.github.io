@@ -1,0 +1,214 @@
+const root = document.documentElement;
+const one = selector => document.querySelector(selector);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const nav = one('#nav');
+const menu = one('#menu');
+const theme = one('#theme');
+const language = one('#language');
+const textPairs = all('[data-zh]').map(node => [node, node.textContent]);
+const labelPairs = all('[data-zh-label]').map(node => [node, node.getAttribute('aria-label')]);
+let chinese = false;
+root.classList.add('js');
+menu.hidden = theme.hidden = language.hidden = false;
+
+function setMenu(open) {
+  nav.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+}
+menu.onclick = () => setMenu(!nav.classList.contains('open'));
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target)) setMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+const sections = all('main section');
+const anchors = all('#nav a');
+function highlight() {
+  const bottom = window.innerHeight + scrollY >= root.scrollHeight - 3;
+  const current = bottom ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top <= 125).pop() || sections[0];
+  for (const a of anchors) {
+    if (a.hash === '#' + current.id) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll', highlight, {passive:true});
+window.addEventListener('resize', highlight);
+highlight();
+
+function setDark(dark) {
+  root.classList.toggle('dark', dark);
+  theme.setAttribute('aria-pressed', String(dark));
+  theme.querySelector('path').setAttribute('d', dark
+    ? 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'
+    : 'M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z');
+}
+let mode;
+try { mode = localStorage.getItem('appearance'); } catch {}
+setDark(mode ? mode === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches);
+theme.onclick = () => {
+  setDark(!root.classList.contains('dark'));
+  try { localStorage.setItem('appearance', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+};
+
+const papers = all('.paper');
+const maxPageSize = 4;
+const year = one('#year');
+const filters = all('#filters button');
+const pager = one('.pagination');
+const numbers = one('#page-numbers');
+const prev = one('#prev-page');
+const next = one('#next-page');
+one('.tools').hidden = false;
+
+function renderPapers() {
+  const params = new URLSearchParams(location.search);
+  const author = params.get('author') === 'first' ? 'first' : 'all';
+  for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === author));
+  year.value = params.get('year') || '';
+  if (year.selectedIndex < 0) year.value = '';
+  const results = [];
+  for (const paper of papers) {
+    paper.hidden = (author === 'first' && paper.dataset.first !== 'yes') ||
+      (year.value !== '' && paper.dataset.year !== year.value);
+    if (!paper.hidden) results.push(paper);
+  }
+  const count = results.length;
+  const pages = Math.ceil(count / maxPageSize);
+  const page = Math.max(1, Math.min(pages, parseInt(params.get('papers'), 10) || 1));
+  // Share grid rows across pages so line wrapping never moves the pager.
+  // Distribute partial results evenly to avoid a large gap on the last page.
+  const boundary = n => pages ? Math.ceil(n * count / pages) : 0;
+  for (let i = 0; i < pages; i++) {
+    results.slice(boundary(i), boundary(i + 1)).forEach((paper, row) => {
+      paper.style.gridRow = row + 1;
+      paper.toggleAttribute('inert', i !== page - 1);
+    });
+  }
+  const range = pages > 1 ? (boundary(page - 1) + 1) + '–' + boundary(page) : '';
+  one('#publications output').textContent = chinese
+    ? (range ? '第 ' + range + ' 篇，' : '') + '共 ' + count + ' 篇'
+    : (range ? range + ' of ' : '') + count + (count === 1 ? ' paper' : ' papers');
+  one('#empty').hidden = count > 0;
+  pager.hidden = pages <= 1;
+  const focused = document.activeElement;
+  prev.disabled = page === 1;
+  next.disabled = page >= pages;
+  prev.onclick = () => changePapers({page: page - 1});
+  next.onclick = () => changePapers({page: page + 1});
+  // Keep three page numbers in view even as the bibliography grows.
+  const from = Math.max(1, Math.min(page - 1, pages - 2));
+  const slots = Math.min(pages, 3);
+  while (numbers.childElementCount > slots) numbers.lastElementChild.remove();
+  for (let slot = 0; slot < slots; slot++) {
+    const i = from + slot;
+    const button = numbers.children[slot] || document.createElement('button');
+    button.type = 'button';
+    button.textContent = i;
+    button.setAttribute('aria-label', chinese ? '第 ' + i + ' 页' : 'Page ' + i);
+    if (i === page) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+    button.onclick = i === page ? null : () => changePapers({page: i});
+    if (!button.parentNode) numbers.append(button);
+  }
+  // A navigation arrow loses focus when it becomes disabled at either end.
+  if (!pager.hidden && pager.contains(focused) && (focused.disabled || numbers.contains(focused))) {
+    numbers.querySelector('[aria-current]').focus({preventScroll: true});
+  }
+  highlight();
+}
+
+function changePapers({page, author = one('#filters [aria-pressed=true]').dataset.filter} = {}) {
+  const url = new URL(location.href);
+  const params = {author: author === 'first' && author, year: year.value, papers: page > 1 && page};
+  for (const [key, value] of Object.entries(params)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  url.hash = 'publications';
+  if (url.href !== location.href) history.pushState(null, '', url);
+  renderPapers();
+}
+filters.forEach(button => button.onclick = () => changePapers({author: button.dataset.filter}));
+year.onchange = () => changePapers();
+one('#empty button').onclick = () => { year.value = ''; filters[0].click(); filters[0].focus(); };
+window.addEventListener('popstate', renderPapers);
+
+function setLanguage(useChinese) {
+  chinese = useChinese;
+  root.lang = chinese ? 'zh-CN' : 'en';
+  language.lang = one('.alt-name').lang = chinese ? 'en' : 'zh-CN';
+  for (const [node, english] of textPairs) node.textContent = chinese ? node.dataset.zh : english;
+  for (const [node, english] of labelPairs) {
+    const label = chinese ? node.dataset.zhLabel : english;
+    node.setAttribute('aria-label', label);
+    if (node.hasAttribute('title')) node.title = label;
+  }
+  one('.portrait img').alt = chinese ? '郑良' : 'Liang Zheng';
+  renderPapers();
+}
+
+// Keep the item being read in place when translated sections above it reflow.
+function readingAnchor() {
+  if (scrollY < 1) return null;
+  const top = one('header').getBoundingClientRect().bottom;
+  const bar = pager.getBoundingClientRect();
+  if (!pager.hidden && bar.bottom > top && bar.bottom <= innerHeight) return pager;
+  return all('main h2, .themes article, .tools, .paper:not([inert]), .entry').find(node => {
+    const rect = node.getBoundingClientRect();
+    return rect.bottom > top && rect.top < innerHeight;
+  });
+}
+language.onclick = () => {
+  const anchor = readingAnchor();
+  const before = anchor?.getBoundingClientRect().top;
+  setLanguage(!chinese);
+  if (anchor) window.scrollBy({top: anchor.getBoundingClientRect().top - before, behavior: 'instant'});
+  try { localStorage.setItem('language', root.lang); } catch {}
+  highlight();
+};
+let savedLanguage;
+try { savedLanguage = localStorage.getItem('language'); } catch {}
+setLanguage(savedLanguage === 'zh-CN');
+
+const modal = one('dialog');
+function show(title, image, citation) {
+  one('#caption').textContent = title;
+  const img = one('dialog img');
+  const field = one('dialog textarea');
+  img.hidden = !image;
+  field.hidden = !!image;
+  if (image) { img.src = image; img.alt = title; }
+  else field.value = citation;
+  modal.showModal();
+  if (!image) field.select();
+}
+modal.onclick = e => {
+  if (e.target === modal && !modal.matches(':hover')) modal.close();
+};
+for (const paper of papers) {
+  const title = paper.querySelector('h3 a').firstChild.textContent.trim();
+  const figure = paper.querySelector('.figure');
+  if (figure && modal.showModal) figure.onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    show(title, figure.href);
+  };
+  const button = paper.querySelector('.cite');
+  button.hidden = false;
+  button.onclick = async () => {
+    const [authors, venue] = paper.querySelectorAll('p');
+    const citation = authors.textContent + ' (' + paper.dataset.year + '). ' + title + '. ' +
+      venue.textContent + '. ' + paper.querySelector('h3 a').href;
+    try {
+      await navigator.clipboard.writeText(citation);
+      button.textContent = chinese ? '已复制 ✓' : 'Copied ✓';
+      setTimeout(() => { button.textContent = chinese ? button.dataset.zh : 'Copy citation'; }, 1800);
+    } catch {
+      show(chinese ? button.dataset.zh : 'Copy citation', null, citation);
+    }
+  };
+}
