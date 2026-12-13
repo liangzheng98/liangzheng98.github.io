@@ -28,11 +28,12 @@ jobs:
       - name: Read and validate public citation counts
         run: |
           python3 - <<'PY'
-          import json, re
+          import json, os, re
           from datetime import datetime, timedelta, timezone
           from html.parser import HTMLParser
           from pathlib import Path
           from urllib.parse import parse_qs, urlsplit
+          from urllib.error import HTTPError
           from urllib.request import Request, urlopen
 
           path = Path('gs_data.json')
@@ -40,6 +41,15 @@ jobs:
           profile = snapshot['profile']
           if profile != 'hhi_OaYAAAAJ' or not snapshot['papers']:
               raise ValueError('Unexpected profile or empty paper list')
+
+          zone = timezone(timedelta(hours=8))
+          summary = Path(os.environ['GITHUB_STEP_SUMMARY'])
+          checked = datetime.fromisoformat(snapshot['updated']).astimezone(zone)
+          if checked.date() >= datetime.now(zone).date():
+              message = f"Skipped Scholar request. Counts were already verified at {snapshot['updated']}."
+              summary.write_text(message, encoding='utf-8')
+              print(message)
+              raise SystemExit(0)
 
 
           class ScholarTable(HTMLParser):
@@ -94,7 +104,12 @@ jobs:
           url = f'https://scholar.google.com/citations?user={profile}'
           request = Request(url, headers={'User-Agent': 'LiangZhengHomepage/1.0 (+https://liangzheng98.github.io/)'})
           parser = ScholarTable()
-          with urlopen(request, timeout=30) as response:
+          try:
+              response = urlopen(request, timeout=30)
+          except HTTPError as error:
+              summary.write_text(f"Scholar returned HTTP {error.code}. Kept the last verified counts from {snapshot['updated']}.", encoding='utf-8')
+              raise
+          with response:
               if urlsplit(response.geturl()).hostname != 'scholar.google.com':
                   raise ValueError('Unexpected redirect. The previous snapshot is retained.')
               parser.feed(response.read(2000000).decode(response.headers.get_content_charset() or 'utf-8'))
@@ -102,8 +117,9 @@ jobs:
           if parser.results.keys() != snapshot['papers'].keys():
               raise ValueError('Scholar did not return every tracked paper. The previous snapshot is retained.')
           snapshot['papers'] = {key: parser.results[key] for key in snapshot['papers']}
-          snapshot['updated'] = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec='seconds')
+          snapshot['updated'] = datetime.now(zone).isoformat(timespec='seconds')
           path.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
+          summary.write_text(f"Verified {len(parser.results)} Scholar entries at {snapshot['updated']}.", encoding='utf-8')
           print(f"Verified {len(parser.results)} papers at {snapshot['updated']}")
           PY
       - name: Publish the verified snapshot only
