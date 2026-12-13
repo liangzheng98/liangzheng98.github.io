@@ -39,9 +39,17 @@ window.addEventListener('scroll', highlight, {passive:true});
 window.addEventListener('resize', highlight);
 highlight();
 
+function updateThemeLabel() {
+  const dark = root.classList.contains('dark');
+  const label = chinese
+    ? (dark ? '切换到浅色模式' : '切换到深色模式')
+    : (dark ? 'Switch to light mode' : 'Switch to dark mode');
+  theme.title = label;
+  theme.setAttribute('aria-label', label);
+}
 function setDark(dark) {
   root.classList.toggle('dark', dark);
-  theme.setAttribute('aria-pressed', String(dark));
+  updateThemeLabel();
   theme.querySelector('path').setAttribute('d', dark
     ? 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'
     : 'M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z');
@@ -55,16 +63,13 @@ theme.onclick = () => {
 };
 
 const papers = all('.paper');
-const maxPageSize = 4;
+const news = all('.news-list .entry');
 const year = one('#year');
 const filters = all('#filters button');
-const pager = one('.pagination');
-const numbers = one('#page-numbers');
-const prev = one('#prev-page');
-const next = one('#next-page');
 one('.tools').hidden = false;
+one('#news output').hidden = false;
 
-function renderPapers() {
+function renderLists() {
   const params = new URLSearchParams(location.search);
   const author = params.get('author') === 'first' ? 'first' : 'all';
   for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === author));
@@ -76,29 +81,46 @@ function renderPapers() {
       (year.value !== '' && paper.dataset.year !== year.value);
     if (!paper.hidden) results.push(paper);
   }
+  one('#empty').hidden = results.length > 0;
+  paginate('publications', results, 4, params.get('papers'), page => navigate('publications', {papers: page}));
+  paginate('news', news, 3, params.get('news'), page => navigate('news', {news: page}));
+  highlight();
+}
+
+function paginate(sectionId, results, maxPageSize, requested, goTo) {
+  const section = document.getElementById(sectionId);
+  const pager = section.querySelector('.pagination');
+  const numbers = pager.querySelector('.page-numbers');
+  const prev = pager.querySelector('.prev-page');
+  const next = pager.querySelector('.next-page');
   const count = results.length;
   const pages = Math.ceil(count / maxPageSize);
-  const page = Math.max(1, Math.min(pages, parseInt(params.get('papers'), 10) || 1));
+  const page = Math.max(1, Math.min(pages, parseInt(requested, 10) || 1));
   // Share grid rows across pages so line wrapping never moves the pager.
   // Distribute partial results evenly to avoid a large gap on the last page.
   const boundary = n => pages ? Math.ceil(n * count / pages) : 0;
+  // Split the height evenly between items on shorter pages, too.
+  const fullSize = boundary(1);
+  const shortSize = count - boundary(pages - 1);
   for (let i = 0; i < pages; i++) {
-    results.slice(boundary(i), boundary(i + 1)).forEach((paper, row) => {
-      paper.style.gridRow = row + 1;
-      paper.toggleAttribute('inert', i !== page - 1);
+    const items = results.slice(boundary(i), boundary(i + 1));
+    const span = fullSize === shortSize ? 1 : items.length === fullSize ? shortSize : fullSize;
+    items.forEach((item, row) => {
+      item.style.gridRow = (row * span + 1) + ' / span ' + span;
+      item.toggleAttribute('inert', i !== page - 1);
     });
   }
   const range = pages > 1 ? (boundary(page - 1) + 1) + '–' + boundary(page) : '';
-  one('#publications output').textContent = chinese
-    ? (range ? '第 ' + range + ' 篇，' : '') + '共 ' + count + ' 篇'
-    : (range ? range + ' of ' : '') + count + (count === 1 ? ' paper' : ' papers');
-  one('#empty').hidden = count > 0;
+  const [unit, noun] = sectionId === 'news' ? ['条', 'update'] : ['篇', 'paper'];
+  section.querySelector('output').textContent = chinese
+    ? (range ? '第 ' + range + ' ' + unit + '，' : '') + '共 ' + count + ' ' + unit
+    : (range ? range + ' of ' : '') + count + ' ' + noun + (count === 1 ? '' : 's');
   pager.hidden = pages <= 1;
   const focused = document.activeElement;
   prev.disabled = page === 1;
   next.disabled = page >= pages;
-  prev.onclick = () => changePapers({page: page - 1});
-  next.onclick = () => changePapers({page: page + 1});
+  prev.onclick = () => goTo(page - 1);
+  next.onclick = () => goTo(page + 1);
   // Keep three page numbers in view even as the bibliography grows.
   const from = Math.max(1, Math.min(page - 1, pages - 2));
   const slots = Math.min(pages, 3);
@@ -111,31 +133,34 @@ function renderPapers() {
     button.setAttribute('aria-label', chinese ? '第 ' + i + ' 页' : 'Page ' + i);
     if (i === page) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
-    button.onclick = i === page ? null : () => changePapers({page: i});
+    button.onclick = i === page ? null : () => goTo(i);
     if (!button.parentNode) numbers.append(button);
   }
   // A navigation arrow loses focus when it becomes disabled at either end.
   if (!pager.hidden && pager.contains(focused) && (focused.disabled || numbers.contains(focused))) {
     numbers.querySelector('[aria-current]').focus({preventScroll: true});
   }
-  highlight();
 }
 
-function changePapers({page, author = one('#filters [aria-pressed=true]').dataset.filter} = {}) {
+function navigate(sectionId, changes) {
   const url = new URL(location.href);
-  const params = {author: author === 'first' && author, year: year.value, papers: page > 1 && page};
-  for (const [key, value] of Object.entries(params)) {
-    if (value) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value && value !== 1) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
-  url.hash = 'publications';
+  url.hash = sectionId;
   if (url.href !== location.href) history.pushState(null, '', url);
-  renderPapers();
+  renderLists();
 }
-filters.forEach(button => button.onclick = () => changePapers({author: button.dataset.filter}));
-year.onchange = () => changePapers();
-one('#empty button').onclick = () => { year.value = ''; filters[0].click(); filters[0].focus(); };
-window.addEventListener('popstate', renderPapers);
+filters.forEach(button => button.onclick = () => navigate('publications', {
+  author: button.dataset.filter === 'first' ? 'first' : null, papers: null
+}));
+year.onchange = () => navigate('publications', {year: year.value, papers: null});
+one('#empty button').onclick = () => {
+  navigate('publications', {year: null, author: null, papers: null});
+  filters[0].focus({preventScroll: true});
+};
+window.addEventListener('popstate', renderLists);
 
 function setLanguage(useChinese) {
   chinese = useChinese;
@@ -148,16 +173,19 @@ function setLanguage(useChinese) {
     if (node.hasAttribute('title')) node.title = label;
   }
   one('.portrait img').alt = chinese ? '郑良' : 'Liang Zheng';
-  renderPapers();
+  updateThemeLabel();
+  renderLists();
 }
 
 // Keep the item being read in place when translated sections above it reflow.
 function readingAnchor() {
   if (scrollY < 1) return null;
   const top = one('header').getBoundingClientRect().bottom;
-  const bar = pager.getBoundingClientRect();
-  if (!pager.hidden && bar.bottom > top && bar.bottom <= innerHeight) return pager;
-  return all('main h2, .themes article, .tools, .paper:not([inert]), .entry').find(node => {
+  for (const pager of all('.pagination:not([hidden])')) {
+    const bar = pager.getBoundingClientRect();
+    if (bar.bottom > top && bar.bottom <= innerHeight) return pager;
+  }
+  return all('main h2, .themes article, .tools, .paper:not([inert]), .entry:not([inert])').find(node => {
     const rect = node.getBoundingClientRect();
     return rect.bottom > top && rect.top < innerHeight;
   });

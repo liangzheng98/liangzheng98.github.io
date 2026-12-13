@@ -1,6 +1,7 @@
 @font-face{font-family:Brands;src:url(../fonts/fa-brands-400.woff2) format("woff2");font-display:swap}
-:root{--bg:#fff;--ink:#122a40;--copy:#42566a;--accent:#00786e;--line:#dce6eb;--soft:#edf8f5;--shadow:#1536501a;color-scheme:light;scroll-padding-top:76px}
-:root.dark{--bg:#101b27;--ink:#eff6ff;--copy:#bdccda;--accent:#65d7c2;--line:#2b4053;--soft:#183638;--shadow:#0005;color-scheme:dark}
+:root{--bg:#fff;--ink:#142642;--copy:#425570;--accent:#2459bd;--line:#dce4ef;--soft:#edf3ff;--shadow:#203e751a;color-scheme:light;scroll-padding-top:76px;
+ --zh-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+:root.dark{--bg:#101a2b;--ink:#eff5ff;--copy:#becce1;--accent:#91baff;--line:#2c3f5b;--soft:#1c3154;--shadow:#0005;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--copy);font:16px/1.65 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -35,10 +36,10 @@ h1,h2,h3,p{margin:0}
 h1,h2,h3,strong{color:var(--ink)}
 h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.13;letter-spacing:-.035em}
 h1{font-size:clamp(50px,5.5vw,76px);margin:12px 0 18px}
-h1 .alt-name{display:inline-block;font:500 .49em/1.2 "STKaiti","KaiTi","Microsoft YaHei",serif;letter-spacing:.05em;color:var(--accent);margin-left:7px;vertical-align:middle}
-:root:lang(zh) body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-:root:lang(zh) h1,:root:lang(zh) h2{font-family:"STSong","Songti SC","SimSun",serif;letter-spacing:.03em}
-:root:lang(zh) h1 .alt-name{font-family:Georgia,serif;letter-spacing:-.025em}
+h1 .alt-name{display:inline-block;font:500 .45em/1.2 var(--zh-sans);letter-spacing:.015em;color:var(--accent);margin-left:7px;vertical-align:middle}
+:root:lang(zh) body,:root:lang(zh) h1,:root:lang(zh) h2,#language{font-family:var(--zh-sans)}
+:root:lang(zh) h1,:root:lang(zh) h2{letter-spacing:-.025em;font-weight:700}
+:root:lang(zh) h1 .alt-name{letter-spacing:-.025em}
 :root:lang(zh) .eyebrow{font-size:14px;letter-spacing:.12em}
 :root:lang(zh) .intro p{line-height:1.9}
 :root:lang(zh) .themes h3,:root:lang(zh) .entry h3{letter-spacing:0}
@@ -46,8 +47,8 @@ h1 .alt-name{display:inline-block;font:500 .49em/1.2 "STKaiti","KaiTi","Microsof
 .intro p+p{margin-top:12px}
 .intro p a{font-weight:600}
 .intro p a:hover,.entry a:hover,.actions :is(a,button):hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
-.contacts{gap:10px;margin-top:26px;flex-wrap:wrap}
-.contacts a{color:var(--ink);justify-content:center;gap:8px;font-weight:600;border:1px solid var(--line);border-radius:8px;font-size:14px;padding:8px 15px;min-height:42px}
+.contacts{gap:8px;margin-top:26px;flex-wrap:wrap}
+.contacts a{color:var(--ink);justify-content:center;gap:7px;font-weight:600;border:1px solid var(--line);border-radius:8px;font-size:14px;padding:8px 11px;min-height:42px;white-space:nowrap}
 .contacts a:first-child{color:var(--bg);background:var(--accent);border-color:var(--accent)}
 .contacts a:first-child:hover{filter:brightness(.9)}
 .contacts a:not(:first-child):hover{background:var(--soft);border-color:var(--accent)}
@@ -60,10 +61,10 @@ h2{font-size:36px;margin-bottom:27px}
 h3{font-size:19px;line-height:1.35;letter-spacing:-.02em;font-weight:650}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .themes article{--tile:#f0f7ff;--paint:#3775b5;background:var(--tile);padding:25px 26px 24px;border-radius:14px}
-.themes article:nth-child(2){--tile:#edf8f5;--paint:#078578}
-.themes article:nth-child(3){--tile:#f5f3fd;--paint:#7764af}
+.themes article:nth-child(2){--tile:#eef0ff;--paint:#555cc2}
+.themes article:nth-child(3){--tile:#f5f1fc;--paint:#825cae}
 .dark .themes article{--tile:#172b40;--paint:#81b9f2}
-.dark .themes article:nth-child(2){--tile:#153333;--paint:#6fd7c2}
+.dark .themes article:nth-child(2){--tile:#202b50;--paint:#a3adff}
 .dark .themes article:nth-child(3){--tile:#26263e;--paint:#b3a1ef}
 .diagram{display:block;color:var(--paint);width:78%;height:62px;margin:2px auto 23px}
 .guides{fill:none;stroke:currentColor;opacity:.28}
@@ -74,20 +75,29 @@ h3{font-size:19px;line-height:1.35;letter-spacing:-.02em;font-weight:650}
 .tools button[aria-pressed=true]{background:var(--soft);border-color:var(--soft);color:var(--accent)}
 .tools select{background:var(--bg)}
 output{margin-left:auto;font-variant-numeric:tabular-nums}
-.paper-list{display:grid;overflow-anchor:none}
-.paper-list .paper{grid-column:1;align-content:start}
-.paper[inert]{visibility:hidden}
+.news-heading{display:flex;align-items:center;gap:12px;margin-bottom:27px}
+.news-heading h2{margin:0}
+.news-heading output{font-size:14px}
+.paper-list,.news-list{display:grid;overflow-anchor:none}
+.paper-list .paper,.news-list .entry{grid-column:1}
+.paper-list .paper{align-content:start}
+.news-list .entry{align-content:center}
+.paper[inert],.entry[inert]{visibility:hidden}
 .paper,.entry{display:grid;grid-template-columns:106px 1fr;gap:24px;padding:24px 0;border-top:1px solid var(--line)}
-.entry:last-child{padding-bottom:0}
+#education .entry:last-child{padding-bottom:0}
 .label,.actions,#empty button{color:var(--accent);font-size:14px;font-weight:650}
 .label span{display:block;color:var(--copy);font-weight:400}
+.label small{display:inline-block;margin-top:7px;padding:2px 7px;background:var(--soft);border-radius:5px;font-size:12px}
 .paper p{font-size:15px;margin-top:6px}
 .paper p+p{margin-top:1px}
 .paper h3 span{font-size:16px;color:var(--accent)}
-.actions{gap:20px;margin-top:8px;font-size:13px}
+.actions{flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px}
+.actions .pdf{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border-radius:6px;padding:4px 10px;line-height:1.6}
+.actions .pdf:hover{color:var(--bg);background:var(--accent);text-decoration:none}
+.pdf svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .actions button{font-weight:inherit}
 .pagination{justify-content:center;gap:18px;border-top:1px solid var(--line);padding-top:24px;font-size:14px;font-weight:600}
-#page-numbers,.pagination button{display:flex;align-items:center;justify-content:center;gap:5px}
+.page-numbers,.pagination button{display:flex;align-items:center;justify-content:center;gap:5px}
 .pagination button{min-width:40px;min-height:40px;border-radius:7px;font-variant-numeric:tabular-nums}
 .pagination>button{min-width:100px}
 .pagination button:disabled{cursor:default;opacity:.45;color:var(--copy)}
@@ -105,8 +115,13 @@ dialog button{float:right;font-size:30px;line-height:1;padding:0 0 10px 15px}
 dialog img{display:block;max-height:69dvh;max-width:100%;margin:14px auto 0}
 dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(min-width:801px) and (max-width:1190px),(min-width:571px) and (max-width:680px){
+ .contacts{display:grid;grid-template-columns:repeat(6,1fr);max-width:500px}
+ .contacts a{grid-column:span 2;padding:7px 4px;gap:5px;font-size:13px}
+ .contacts a:nth-child(n+4){grid-column:span 3}
+}
 @media(max-width:1020px){
- .wrap{width:91%}.bar,#nav{gap:20px}.contacts a{padding:7px 10px}.contacts{gap:6px}
+ .wrap{width:91%}.bar,#nav{gap:20px}.contacts{gap:6px}
  #language+#theme{margin-left:-10px}
  .hero{gap:1%;grid-template-columns:1.75fr 1fr;padding:48px 0}
  .themes{gap:13px}.themes article{padding:21px 18px}
@@ -122,7 +137,9 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
  .themes{grid-template-columns:1fr}.themes article{display:grid;grid-template-columns:29% 1fr;column-gap:20px}
  .diagram{grid-row:1/3;margin:auto;width:100%}
  section{padding:35px 0}h2{font-size:31px;margin-bottom:20px}
+ .news-heading{margin-bottom:20px}
  .paper,.entry,#education .entry{grid-template-columns:1fr;gap:7px}.label span{display:inline;margin-left:9px}
+ .label small{margin:0 0 0 9px}
  .entry br{display:none}.entry span{word-spacing:1px}
  .tools{gap:8px}.tools button,.tools select{padding:7px 10px}
 }
@@ -131,10 +148,12 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
  .wrap{width:89%}.brand{font-size:18px}.portrait{float:none;width:190px;margin:0 auto 18px}
  .hero{padding:20px 0 33px}.eyebrow{justify-content:center;text-align:center;letter-spacing:.9px}.eyebrow:before{display:none}
  h1{text-align:center;font-size:clamp(35px,10vw,48px);margin:9px 0 20px}
- .intro p{font-size:15.5px;line-height:1.62}.contacts{display:grid;grid-template-columns:1fr 1.2fr;gap:9px;margin-top:20px}
+ .intro p{font-size:15.5px;line-height:1.62}.contacts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+ .contacts a:first-child{grid-column:1/-1}
  .contacts a{font-size:13px;padding:7px 3px}.themes article{display:block;padding:22px}
  .diagram{margin:0 auto 16px;height:54px}.tools{font-size:13px}.tools button,.tools select{padding:7px 8px}
- output{width:100%;margin-top:6px}.paper h3{font-size:17px}.actions{gap:16px}.paper p{font-size:14px}
+ .tools output{width:100%;margin-top:6px}.paper h3{font-size:17px}.actions{column-gap:14px}.paper p{font-size:14px}
+ .news-heading output{font-size:13px}
  .pagination{gap:8px;padding-top:18px}.pagination>button{min-width:40px}.pagination span{display:none}
  .pagination button{min-height:44px}
  footer{font-size:13px}
@@ -142,4 +161,5 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
 @media(max-width:390px){
  .bar{gap:7px}.brand{gap:6px}.brand svg{width:27px}
  .bar #language{width:42px}#language svg{display:none}
+ .contacts a{gap:5px}.actions{column-gap:10px}.actions .pdf{padding:4px 7px}
 }
