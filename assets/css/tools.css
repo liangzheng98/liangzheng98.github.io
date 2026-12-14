@@ -1,0 +1,61 @@
+/* Allow a compact chart to keep the tab row at the same viewport position. */
+@media screen{
+  body{display:flex;flex-direction:column;min-height:calc(100vh + var(--tab-offset,0px));min-height:calc(100dvh + var(--tab-offset,0px))}
+  .studio{margin-block:0}
+  footer.wrap{margin-block:auto 0}
+}
+.studio{padding:34px 0 22px}
+.studio h1{font-size:clamp(32px,4vw,46px);margin:10px 0 12px}
+.studio h2{font:650 20px/1.45 var(--zh-sans);letter-spacing:0;margin:0 auto 0 0}
+.studio p,.studio label{font-size:15px}
+.tabs,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tabs{margin:24px 0;gap:clamp(15px,3vw,42px);border-bottom:1px solid var(--line)}
+.tabs a{position:relative;padding:9px 0;font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current]{color:var(--accent)}
+.tabs .nav-line{position:absolute;bottom:-3px;left:0;width:100%;height:3px;background:var(--accent);pointer-events:none}
+.studio button,.studio select,.studio input:not([type=range]),.studio .primary,.studio textarea{font:500 14px/1.5 var(--zh-sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:39px;padding:8px 13px;min-width:0}
+.studio button:hover,.studio select:hover{background:var(--soft);border-color:var(--accent)}
+.studio button:disabled{opacity:.55;cursor:default}
+.studio .primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.studio .primary:hover{background:var(--accent);filter:brightness(.92)}
+.studio textarea{display:block;width:100%;height:168px;font-family:monospace;margin:10px 0}
+.studio small{display:block;font-size:13px;line-height:1.7;margin:10px 0}
+.panel,.playback{padding:18px;background:color-mix(in srgb,var(--soft) 65%,var(--bg));border:1px solid var(--line);border-radius:12px}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.fields label{font-size:14px;font-weight:600;min-width:0}
+.fields input,.fields select{display:block;width:100%;margin-top:5px}
+.panel small{margin-bottom:0}
+.studio .controls{margin:12px 0}
+#case,#caption,#summary,.playback{font-size:14px;font-variant-numeric:tabular-nums}
+#clock{flex:1;min-width:105px;accent-color:var(--accent)}
+#play{min-width:76px;color:var(--accent)}
+#error{color:#bf3838;margin:10px 0}
+.dark #error{color:#ff9c93}
+.scroll{overflow:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px}
+.plot{background:white}
+.plot svg{display:block;min-width:750px;width:100%;height:auto}
+#exports{justify-content:flex-end}
+#metrics button{background:none;padding:3px;border:0;color:var(--accent);min-height:30px;text-align:left}
+.studio table{border-spacing:0;font-size:14px;width:100%;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.studio td,.studio th{padding:8px 16px;border-bottom:1px solid var(--line)}
+.studio th,.studio tr.active{background:var(--soft);color:var(--ink)}
+.studio tr:last-child td{border:none}
+#comparison{margin-top:26px}
+#comparison tr>:first-child,#route td:last-child{text-align:left}
+#route td:last-child{font-family:monospace}
+@media(max-width:850px){.fields{grid-template-columns:1fr 1fr}.tabs{font-size:14px;gap:12px}.controls{gap:7px}}
+@media(max-width:610px){
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font-size:13px}
+  .tabs a{display:grid;align-items:center;height:100%}
+  .studio button,.studio select,.studio input:not([type=range]),.studio .primary{padding:7px 9px;font-size:13px}
+  .panel,.playback{padding:12px}.fields{gap:12px}.fields label{display:flex;flex-direction:column;justify-content:space-between;font-size:13px}
+  .studio h2{font-size:18px}.studio td,.studio th{padding:7px 10px}
+  #clock{order:5;flex-basis:100%}.studio{padding-top:24px}
+}
+@media(max-width:570px){.studio>p:first-of-type{text-align:center}.tabs a{overflow-wrap:anywhere}.studio .controls select{max-width:100%}.studio .controls label{min-width:0}}
+@media print{
+  @page{size:landscape;margin:12mm}
+  body{background:white!important}body>*:not(main),main>*:not(#figure),#exports{display:none!important}
+  .studio{width:100%;padding:0}.plot{overflow:visible;border:0}.plot svg{min-width:0;max-height:155mm}
+  #figure h2,#summary{color:black}
+}

@@ -1,0 +1,526 @@
+
+
+
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+  (() => {
+    const root = document.documentElement;
+    try { root.classList.toggle('dark', localStorage.getItem('appearance') === 'dark'); } catch {}
+    root.classList.add('js');
+  })();
+</script>
+<style>html.dark { background: #101a2b; color-scheme: dark }</style>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Journal Finder | Liang Zheng</title>
+  <meta name="description" content="Find journals in manufacturing, scheduling, operations research and AI. Filter by research area, impact factor and division, and save a shortlist in your browser.">
+  <link rel="canonical" href="https://liangzheng98.github.io/resources/journals/">
+  <link rel="alternate" hreflang="en" href="https://liangzheng98.github.io/resources/journals/">
+  <link rel="alternate" hreflang="zh-CN" href="https://liangzheng98.github.io/zh/resources/journals/">
+  <link rel="alternate" hreflang="x-default" href="https://liangzheng98.github.io/resources/journals/">
+
+  <link rel="icon" href="/images/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797241037">
+  <link rel="stylesheet" href="/assets/css/journals.css?v=1797241037">
+  <script blocking="render" src="/assets/js/header.js?v=1797241037" defer></script>
+  <script blocking="render" src="/assets/js/journals.js?v=1797241037" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#results">Skip to journals</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/#about-me">
+      <svg viewBox="0 0 34 32" aria-hidden="true"><rect x="1" y="3" width="21" height="6" rx="2"/><rect x="12" y="13" width="21" height="6" rx="2"/><rect x="5" y="23" width="15" height="6" rx="2"/></svg>
+      <span>Liang Zheng</span>
+    </a>
+    <nav id="nav" aria-label="Main">
+      <a href="/#about-me">About</a><a href="/#research-interests">Research</a><a href="/#publications">Publications</a><a href="/#news">News</a><a href="/#education">Education</a>
+      <a href="/resources/journals/" aria-current="page">Resources</a>
+      <a href="/tools/">Tools</a>
+      <a href="/playtime/">Playtime</a>
+    </nav>
+    <a id="language" href="/zh/resources/journals/" lang="zh-CN" hreflang="zh-CN" aria-label="切换到中文" title="切换到中文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <span>中文</span>
+    </a>
+    <button id="theme" aria-label="Switch to dark mode" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg>
+    </button>
+    <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap finder">
+  <div class="heading">
+    <div>
+      <div class="eyebrow">Resources</div>
+      <h1>Journal Finder</h1>
+      <p>Explore journals for production scheduling and smart manufacturing. Select a title to visit its publisher.</p>
+    </div>
+    <svg class="books" viewBox="0 0 236 114" aria-hidden="true">
+      <defs><pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle r="1.2" cx="3" cy="3" fill="currentColor" opacity=".34"/></pattern></defs>
+      <path fill="url(#dots)" d="M0 26h73v66H0zM149 0h87v69h-87z"/>
+      <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M20 102h201" />
+        <rect x="48" y="28" width="23" height="73" rx="3" fill="var(--soft)"/>
+        <rect x="72" y="11" width="31" height="90" rx="3" fill="currentColor"/>
+        <path d="M53 38h13m-13 5h13M54 91h11"/>
+        <path d="M78 23h19m-19 5h19m-19 57h19m-19 5h19" stroke="var(--bg)"/>
+        <rect x="105" y="35" width="16" height="66" rx="2" fill="var(--bg)"/>
+        <path d="M110 43h6m-6 45h6"/>
+        <g transform="rotate(-19 146 100)">
+          <rect x="146" y="19" width="24" height="81" rx="3" fill="var(--soft)"/>
+          <path d="M146 28h24m-24 5h24m-24 53h24"/>
+          <circle cx="158" cy="67" r="4" fill="currentColor"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <form id="finder" hidden>
+    <div class="query">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" name="q" aria-label="Title, abbreviation or ISSN" placeholder="Title, abbreviation or ISSN">
+      </label>
+      <select name="year" aria-label="Edition">
+        <option value="2026">2026 Xinrui</option>
+        <option value="2025">2025 CAS</option>
+      </select>
+    </div>
+    <div class="criteria">
+      <label><span>Research area</span><select name="area">
+        <option value="">All areas</option>
+        <option value="manufacturing">Manufacturing</option>
+        <option value="operations">Operations research</option>
+        <option value="ai">AI & learning</option>
+        <option value="industry">Industrial systems</option>
+        <option value="reliability">Reliability & safety</option>
+        <option value="sustainability">Sustainability</option>
+      </select></label>
+      <label><span>Division</span><select name="zone">
+        <option value="">All divisions</option>
+        <option value="1">Zone 1</option><option value="2">Zone 2</option><option value="3">Zone 3</option><option value="4">Zone 4</option>
+      </select></label>
+      <label><span>TOP status</span><select name="top">
+        <option value="">All</option>
+        <option value="yes">TOP only</option>
+        <option value="no">Non-TOP</option>
+      </select></label>
+      <fieldset><legend>JIF range</legend>
+        <div><input name="min" type="number" min="0" step="any" placeholder="Min" aria-label="Min JIF">
+        <span>–</span><input name="max" type="number" min="0" step="any" placeholder="Max" aria-label="Max JIF"></div>
+      </fieldset>
+      <button type="reset">Reset</button>
+    </div>
+  </form>
+  <div class="listbar" hidden>
+    <output id="count" aria-live="polite"></output>
+    <button id="saved" aria-pressed="false">Saved <span></span></button>
+    <label class="page-size">Per page
+      <select id="journal-size" aria-controls="journals" aria-label="Journals per page">
+        <option value="5" selected>5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+    </label>
+  </div>
+  <div id="results" role="table" aria-label="Journals">
+    <div class="columns" role="row">
+      <div role="columnheader">
+        <button type="button" data-sort="name" disabled><span>Journal</span></button>
+      </div>
+      <div role="columnheader" aria-sort="descending">
+        <button type="button" data-sort="jif" disabled><span id="jif">2025 JIF</span></button>
+      </div>
+      <div role="columnheader">
+        <button type="button" data-sort="zone" disabled><span id="zone">Xinrui</span></button>
+      </div>
+      <div role="columnheader">
+        <button type="button" data-sort="top" disabled><span>TOP</span></button>
+      </div>
+      <span role="columnheader" aria-label="Save"></span>
+    </div>
+    <ol id="journals" role="rowgroup">
+      <li role="row" data-issn="1089-778X">
+        <div class="journal" role="cell">
+          <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4235" target="_blank" rel="noopener noreferrer">IEEE Transactions on Evolutionary Computation <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>TEVC</b> ISSN 1089-778X</div>
+        </div>
+        <strong class="jif" role="cell">15.9</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0278-6125">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/journal-of-manufacturing-systems" target="_blank" rel="noopener noreferrer">Journal of Manufacturing Systems <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>JMS</b> ISSN 0278-6125</div>
+        </div>
+        <strong class="jif" role="cell">14.9</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0951-8320">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/reliability-engineering-and-system-safety" target="_blank" rel="noopener noreferrer">Reliability Engineering &amp; System Safety <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>RESS</b> ISSN 0951-8320</div>
+        </div>
+        <strong class="jif" role="cell">13.7</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0736-5845">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/robotics-and-computer-integrated-manufacturing" target="_blank" rel="noopener noreferrer">Robotics and Computer-Integrated Manufacturing <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>RCIM</b> ISSN 0736-5845</div>
+        </div>
+        <strong class="jif" role="cell">12.3</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1474-0346">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/advanced-engineering-informatics" target="_blank" rel="noopener noreferrer">Advanced Engineering Informatics <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>AEI</b> ISSN 1474-0346</div>
+        </div>
+        <strong class="jif" role="cell">11.5</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="2168-2267">
+        <div class="journal" role="cell">
+          <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6221036" target="_blank" rel="noopener noreferrer">IEEE Transactions on Cybernetics <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>TCYB</b> ISSN 2168-2267</div>
+        </div>
+        <strong class="jif" role="cell">11.3</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="2467-964X">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/journal-of-industrial-information-integration" target="_blank" rel="noopener noreferrer">Journal of Industrial Information Integration <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>JIII</b> ISSN 2467-964X</div>
+        </div>
+        <strong class="jif" role="cell">11.2</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0959-6526">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/journal-of-cleaner-production" target="_blank" rel="noopener noreferrer">Journal of Cleaner Production <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>JCP</b> ISSN 0959-6526</div>
+        </div>
+        <strong class="jif" role="cell">10.7</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0925-5273">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/international-journal-of-production-economics" target="_blank" rel="noopener noreferrer">International Journal of Production Economics <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>IJPE</b> ISSN 0925-5273</div>
+        </div>
+        <strong class="jif" role="cell">10.6</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0166-3615">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/computers-in-industry" target="_blank" rel="noopener noreferrer">Computers in Industry <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>CII</b> ISSN 0166-3615</div>
+        </div>
+        <strong class="jif" role="cell">10</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1551-3203">
+        <div class="journal" role="cell">
+          <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=9424" target="_blank" rel="noopener noreferrer">IEEE Transactions on Industrial Informatics <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>TII</b> ISSN 1551-3203</div>
+        </div>
+        <strong class="jif" role="cell">9.8</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="2210-6502">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/swarm-and-evolutionary-computation" target="_blank" rel="noopener noreferrer">Swarm and Evolutionary Computation <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>SWEVO</b> ISSN 2210-6502</div>
+        </div>
+        <strong class="jif" role="cell">9.6</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0957-4174">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/expert-systems-with-applications" target="_blank" rel="noopener noreferrer">Expert Systems with Applications <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>ESWA</b> ISSN 0957-4174</div>
+        </div>
+        <strong class="jif" role="cell">9.4</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0952-1976">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence" target="_blank" rel="noopener noreferrer">Engineering Applications of Artificial Intelligence <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>EAAI</b> ISSN 0952-1976</div>
+        </div>
+        <strong class="jif" role="cell">9</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0020-7543">
+        <div class="journal" role="cell">
+          <a href="https://www.tandfonline.com/journals/tprs20" target="_blank" rel="noopener noreferrer">International Journal of Production Research <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>IJPR</b> ISSN 0020-7543</div>
+        </div>
+        <strong class="jif" role="cell">8.7</strong>
+        <span class="zone" role="cell">Zone 2</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="2168-2216">
+        <div class="journal" role="cell">
+          <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6221021" target="_blank" rel="noopener noreferrer">IEEE Transactions on Systems, Man, and Cybernetics: Systems <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>TSMC-S</b> ISSN 2168-2216</div>
+        </div>
+        <strong class="jif" role="cell">8.4</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0950-7051">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/knowledge-based-systems" target="_blank" rel="noopener noreferrer">Knowledge-Based Systems <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>KBS</b> ISSN 0950-7051</div>
+        </div>
+        <strong class="jif" role="cell">8</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1545-5955">
+        <div class="journal" role="cell">
+          <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8856" target="_blank" rel="noopener noreferrer">IEEE Transactions on Automation Science and Engineering <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>TASE</b> ISSN 1545-5955</div>
+        </div>
+        <strong class="jif" role="cell">7.9</strong>
+        <span class="zone" role="cell">Zone 2</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1568-4946">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/applied-soft-computing" target="_blank" rel="noopener noreferrer">Applied Soft Computing <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>ASOC</b> ISSN 1568-4946</div>
+        </div>
+        <strong class="jif" role="cell">7.8</strong>
+        <span class="zone" role="cell">Zone 2</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1526-6125">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/journal-of-manufacturing-processes" target="_blank" rel="noopener noreferrer">Journal of Manufacturing Processes <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>JMP</b> ISSN 1526-6125</div>
+        </div>
+        <strong class="jif" role="cell">7.8</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0956-5515">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/10845" target="_blank" rel="noopener noreferrer">Journal of Intelligent Manufacturing <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>JIM</b> ISSN 0956-5515</div>
+        </div>
+        <strong class="jif" role="cell">7.7</strong>
+        <span class="zone" role="cell">Zone 2</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0360-8352">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/computers-and-industrial-engineering" target="_blank" rel="noopener noreferrer">Computers &amp; Industrial Engineering <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>C&amp;IE</b> ISSN 0360-8352</div>
+        </div>
+        <strong class="jif" role="cell">7.3</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0377-2217">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/european-journal-of-operational-research" target="_blank" rel="noopener noreferrer">European Journal of Operational Research <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>EJOR</b> ISSN 0377-2217</div>
+        </div>
+        <strong class="jif" role="cell">7</strong>
+        <span class="zone" role="cell">Zone 2</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0305-0483">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/omega" target="_blank" rel="noopener noreferrer">Omega <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>Omega</b> ISSN 0305-0483</div>
+        </div>
+        <strong class="jif" role="cell">6.9</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">TOP</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0018-9391">
+        <div class="journal" role="cell">
+          <a href="https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=17" target="_blank" rel="noopener noreferrer">IEEE Transactions on Engineering Management <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>TEM</b> ISSN 0018-9391</div>
+        </div>
+        <strong class="jif" role="cell">6.2</strong>
+        <span class="zone" role="cell">Zone 2</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1674-7321">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/11431" target="_blank" rel="noopener noreferrer">Science China Technological Sciences <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>SCTS</b> ISSN 1674-7321</div>
+        </div>
+        <strong class="jif" role="cell">5.1</strong>
+        <span class="zone" role="cell">Zone 1</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0305-0548">
+        <div class="journal" role="cell">
+          <a href="https://www.sciencedirect.com/journal/computers-and-operations-research" target="_blank" rel="noopener noreferrer">Computers &amp; Operations Research <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>C&amp;OR</b> ISSN 0305-0548</div>
+        </div>
+        <strong class="jif" role="cell">4.6</strong>
+        <span class="zone" role="cell">Zone 2</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0951-192X">
+        <div class="journal" role="cell">
+          <a href="https://www.tandfonline.com/journals/tcim20" target="_blank" rel="noopener noreferrer">International Journal of Computer Integrated Manufacturing <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>IJCIM</b> ISSN 0951-192X</div>
+        </div>
+        <strong class="jif" role="cell">4.3</strong>
+        <span class="zone" role="cell">Zone 3</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0254-5330">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/10479" target="_blank" rel="noopener noreferrer">Annals of Operations Research <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>ANOR</b> ISSN 0254-5330</div>
+        </div>
+        <strong class="jif" role="cell">4.1</strong>
+        <span class="zone" role="cell">Zone 3</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0268-3768">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/170" target="_blank" rel="noopener noreferrer">The International Journal of Advanced Manufacturing Technology <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>IJAMT</b> ISSN 0268-3768</div>
+        </div>
+        <strong class="jif" role="cell">3.7</strong>
+        <span class="zone" role="cell">Zone 3</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0924-669X">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/10489" target="_blank" rel="noopener noreferrer">Applied Intelligence <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>APIN</b> ISSN 0924-669X</div>
+        </div>
+        <strong class="jif" role="cell">3.5</strong>
+        <span class="zone" role="cell">Zone 3</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1936-6582">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/10696" target="_blank" rel="noopener noreferrer">Flexible Services and Manufacturing Journal <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>FSMJ</b> ISSN 1936-6582</div>
+        </div>
+        <strong class="jif" role="cell">3.5</strong>
+        <span class="zone" role="cell">Zone 3</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="2168-1015">
+        <div class="journal" role="cell">
+          <a href="https://www.tandfonline.com/journals/tjci21" target="_blank" rel="noopener noreferrer">Journal of Industrial and Production Engineering <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>JIPE</b> ISSN 2168-1015</div>
+        </div>
+        <strong class="jif" role="cell">3.4</strong>
+        <span class="zone" role="cell">Zone 3</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="0944-6524">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/11740" target="_blank" rel="noopener noreferrer">Production Engineering <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>PE</b> ISSN 0944-6524</div>
+        </div>
+        <strong class="jif" role="cell">1.9</strong>
+        <span class="zone" role="cell">Zone 4</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+      <li role="row" data-issn="1094-6136">
+        <div class="journal" role="cell">
+          <a href="https://link.springer.com/journal/10951" target="_blank" rel="noopener noreferrer">Journal of Scheduling <span aria-hidden="true">↗</span></a>
+          <div class="meta"><b>JOS</b> ISSN 1094-6136</div>
+        </div>
+        <strong class="jif" role="cell">1.6</strong>
+        <span class="zone" role="cell">Zone 3</span>
+        <span class="top" role="cell">—</span>
+        <div class="save-cell" role="cell"><button class="star" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6.6.9-4.8 4.7 1.1 6.5-5.9-3.2-5.9 3.2 1.1-6.5L2.4 9.9 9 9z"/></svg></button></div>
+      </li>
+    </ol>
+  </div>
+  <p id="no-match" hidden></p>
+  <nav class="pagination" aria-label="Journal pages" hidden>
+  <button type="button" id="journal-prev-page" class="prev-page" aria-label="Previous page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+    <span>Previous</span>
+  </button>
+  <div id="journal-page-numbers" class="page-numbers"></div>
+  <button type="button" id="journal-next-page" class="next-page" aria-label="Next page">
+    <span>Next</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
+</nav>
+
+  <details>
+    <summary>Sources and filtering notes</summary>
+    The 2026 edition pairs 2025 JIF with Xinrui divisions. The 2025 edition pairs 2024 JIF with CAS divisions. TOP status follows the selected edition. JIF limits are inclusive. Research areas are editorial tags. Saved journals stay in this browser.
+    <a href="https://github.com/hitfyd/ShowJCR" target="_blank" rel="noopener">ShowJCR ↗</a>
+  </details>
+</main>
+<footer class="wrap"><a href="/">← Homepage</a><a href="#top">Back to top ↑</a></footer>
+<script type="application/json" id="records">[{"name":"IEEE Transactions on Evolutionary Computation","abbr":"TEVC","issn":"1089-778X","topics":["ai","operations"],"jif":[12,15.9],"zone":[1,1],"top":[true,true],"url":"https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4235"},{"name":"Journal of Manufacturing Systems","abbr":"JMS","issn":"0278-6125","topics":["manufacturing","operations"],"jif":[14.2,14.9],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/journal-of-manufacturing-systems"},{"name":"Reliability Engineering & System Safety","abbr":"RESS","issn":"0951-8320","topics":["reliability"],"jif":[11,13.7],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/reliability-engineering-and-system-safety"},{"name":"Robotics and Computer-Integrated Manufacturing","abbr":"RCIM","issn":"0736-5845","topics":["manufacturing","ai"],"jif":[11.4,12.3],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/robotics-and-computer-integrated-manufacturing"},{"name":"Advanced Engineering Informatics","abbr":"AEI","issn":"1474-0346","topics":["manufacturing","ai"],"jif":[9.9,11.5],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/advanced-engineering-informatics"},{"name":"IEEE Transactions on Cybernetics","abbr":"TCYB","issn":"2168-2267","topics":["ai"],"jif":[10.5,11.3],"zone":[1,1],"top":[true,true],"url":"https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6221036"},{"name":"Journal of Industrial Information Integration","abbr":"JIII","issn":"2467-964X","topics":["manufacturing","industry"],"jif":[11.6,11.2],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/journal-of-industrial-information-integration"},{"name":"Journal of Cleaner Production","abbr":"JCP","issn":"0959-6526","topics":["sustainability"],"jif":[10,10.7],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/journal-of-cleaner-production"},{"name":"International Journal of Production Economics","abbr":"IJPE","issn":"0925-5273","topics":["manufacturing","operations"],"jif":[10,10.6],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/international-journal-of-production-economics"},{"name":"Computers in Industry","abbr":"CII","issn":"0166-3615","topics":["manufacturing","industry"],"jif":[9.1,10],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/computers-in-industry"},{"name":"IEEE Transactions on Industrial Informatics","abbr":"TII","issn":"1551-3203","topics":["ai","industry"],"jif":[9.9,9.8],"zone":[1,1],"top":[true,true],"url":"https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=9424"},{"name":"Swarm and Evolutionary Computation","abbr":"SWEVO","issn":"2210-6502","topics":["ai","operations"],"jif":[8.5,9.6],"zone":[2,1],"top":[false,true],"url":"https://www.sciencedirect.com/journal/swarm-and-evolutionary-computation"},{"name":"Expert Systems with Applications","abbr":"ESWA","issn":"0957-4174","topics":["ai"],"jif":[7.5,9.4],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/expert-systems-with-applications"},{"name":"Engineering Applications of Artificial Intelligence","abbr":"EAAI","issn":"0952-1976","topics":["ai"],"jif":[8,9],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence"},{"name":"International Journal of Production Research","abbr":"IJPR","issn":"0020-7543","topics":["manufacturing","operations"],"jif":[7.3,8.7],"zone":[2,2],"top":[false,true],"url":"https://www.tandfonline.com/journals/tprs20"},{"name":"IEEE Transactions on Systems, Man, and Cybernetics: Systems","abbr":"TSMC-S","issn":"2168-2216","topics":["ai"],"jif":[8.7,8.4],"zone":[1,1],"top":[true,true],"url":"https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6221021"},{"name":"Knowledge-Based Systems","abbr":"KBS","issn":"0950-7051","topics":["ai"],"jif":[7.6,8],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/knowledge-based-systems"},{"name":"IEEE Transactions on Automation Science and Engineering","abbr":"TASE","issn":"1545-5955","topics":["manufacturing","industry"],"jif":[6.4,7.9],"zone":[2,2],"top":[false,true],"url":"https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=8856"},{"name":"Applied Soft Computing","abbr":"ASOC","issn":"1568-4946","topics":["ai"],"jif":[6.6,7.8],"zone":[2,2],"top":[true,true],"url":"https://www.sciencedirect.com/journal/applied-soft-computing"},{"name":"Journal of Manufacturing Processes","abbr":"JMP","issn":"1526-6125","topics":["manufacturing"],"jif":[6.8,7.8],"zone":[1,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/journal-of-manufacturing-processes"},{"name":"Journal of Intelligent Manufacturing","abbr":"JIM","issn":"0956-5515","topics":["manufacturing","ai"],"jif":[7.4,7.7],"zone":[2,2],"top":[false,false],"url":"https://link.springer.com/journal/10845"},{"name":"Computers & Industrial Engineering","abbr":"C&IE","issn":"0360-8352","topics":["manufacturing","operations"],"jif":[6.5,7.3],"zone":[2,1],"top":[true,true],"url":"https://www.sciencedirect.com/journal/computers-and-industrial-engineering"},{"name":"European Journal of Operational Research","abbr":"EJOR","issn":"0377-2217","topics":["operations"],"jif":[6,7],"zone":[2,2],"top":[false,true],"url":"https://www.sciencedirect.com/journal/european-journal-of-operational-research"},{"name":"Omega","abbr":"Omega","issn":"0305-0483","topics":["operations"],"jif":[7.2,6.9],"zone":[2,1],"top":[false,true],"url":"https://www.sciencedirect.com/journal/omega"},{"name":"IEEE Transactions on Engineering Management","abbr":"TEM","issn":"0018-9391","topics":["industry"],"jif":[5.2,6.2],"zone":[3,2],"top":[false,false],"url":"https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=17"},{"name":"Science China Technological Sciences","abbr":"SCTS","issn":"1674-7321","topics":["manufacturing"],"jif":[4.9,5.1],"zone":[1,1],"top":[true,false],"url":"https://link.springer.com/journal/11431"},{"name":"Computers & Operations Research","abbr":"C&OR","issn":"0305-0548","topics":["operations"],"jif":[4.3,4.6],"zone":[2,2],"top":[false,false],"url":"https://www.sciencedirect.com/journal/computers-and-operations-research"},{"name":"International Journal of Computer Integrated Manufacturing","abbr":"IJCIM","issn":"0951-192X","topics":["manufacturing","industry"],"jif":[4,4.3],"zone":[3,3],"top":[false,false],"url":"https://www.tandfonline.com/journals/tcim20"},{"name":"Annals of Operations Research","abbr":"ANOR","issn":"0254-5330","topics":["operations"],"jif":[4.5,4.1],"zone":[4,3],"top":[false,false],"url":"https://link.springer.com/journal/10479"},{"name":"The International Journal of Advanced Manufacturing Technology","abbr":"IJAMT","issn":"0268-3768","topics":["manufacturing"],"jif":[3.1,3.7],"zone":[3,3],"top":[false,false],"url":"https://link.springer.com/journal/170"},{"name":"Applied Intelligence","abbr":"APIN","issn":"0924-669X","topics":["ai"],"jif":[3.5,3.5],"zone":[3,3],"top":[false,false],"url":"https://link.springer.com/journal/10489"},{"name":"Flexible Services and Manufacturing Journal","abbr":"FSMJ","issn":"1936-6582","topics":["manufacturing","operations"],"jif":[3.2,3.5],"zone":[3,3],"top":[false,false],"url":"https://link.springer.com/journal/10696"},{"name":"Journal of Industrial and Production Engineering","abbr":"JIPE","issn":"2168-1015","topics":["manufacturing","industry"],"jif":[4.6,3.4],"zone":[3,3],"top":[false,false],"url":"https://www.tandfonline.com/journals/tjci21"},{"name":"Production Engineering","abbr":"PE","issn":"0944-6524","topics":["manufacturing"],"jif":[1.6,1.9],"zone":[4,4],"top":[false,false],"url":"https://link.springer.com/journal/11740"},{"name":"Journal of Scheduling","abbr":"JOS","issn":"1094-6136","topics":["operations"],"jif":[1.8,1.6],"zone":[4,3],"top":[false,false],"url":"https://link.springer.com/journal/10951"}]</script>
+</body>
+</html>

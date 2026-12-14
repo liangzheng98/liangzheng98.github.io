@@ -1,0 +1,132 @@
+
+
+
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+  (() => {
+    const root = document.documentElement;
+    try { root.classList.toggle('dark', localStorage.getItem('appearance') === 'dark'); } catch {}
+    root.classList.add('js');
+  })();
+</script>
+<style>html.dark { background: #101a2b; color-scheme: dark }</style>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scheduling Tools | Liang Zheng</title>
+  <meta name="description" content="Generate job shop instances, compare seven scheduling rules and export Gantt charts. Calculations and file processing run in your browser.">
+  <link rel="canonical" href="https://liangzheng98.github.io/tools/">
+  <link rel="alternate" hreflang="en" href="https://liangzheng98.github.io/tools/">
+  <link rel="alternate" hreflang="zh-CN" href="https://liangzheng98.github.io/zh/tools/">
+  <link rel="alternate" hreflang="x-default" href="https://liangzheng98.github.io/tools/">
+
+  <link rel="icon" href="/images/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797241037">
+  <link rel="modulepreload" href="/assets/js/scheduling.mjs">
+  <link rel="modulepreload" href="/assets/js/gantt.mjs">
+  <link rel="stylesheet" href="/assets/css/tools.css?v=1797241037">
+  <script blocking="render" src="/assets/js/header.js?v=1797241037" defer></script>
+  <script blocking="render" type="module" src="/assets/js/tools.mjs?v=1797241037"></script>
+</head>
+<body id="top">
+<a class="skip" href="#workspace">Skip to tools</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/#about-me">
+      <svg viewBox="0 0 34 32" aria-hidden="true"><rect x="1" y="3" width="21" height="6" rx="2"/><rect x="12" y="13" width="21" height="6" rx="2"/><rect x="5" y="23" width="15" height="6" rx="2"/></svg>
+      <span>Liang Zheng</span>
+    </a>
+    <nav id="nav" aria-label="Main">
+      <a href="/#about-me">About</a><a href="/#research-interests">Research</a><a href="/#publications">Publications</a><a href="/#news">News</a><a href="/#education">Education</a>
+      <a href="/resources/journals/">Resources</a>
+      <a href="/tools/" aria-current="page">Tools</a>
+      <a href="/playtime/">Playtime</a>
+    </nav>
+    <a id="language" href="/zh/tools/" lang="zh-CN" hreflang="zh-CN" aria-label="切换到中文" title="切换到中文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <span>中文</span>
+    </a>
+    <button id="theme" aria-label="Switch to dark mode" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg>
+    </button>
+    <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap studio" id="workspace">
+  <div class="eyebrow">Tools</div>
+  <h1>Scheduling Lab</h1>
+  <p>Generate shop instances, compare dispatching rules and export schedules. Files stay in your browser.</p>
+  <div class="tabs">
+    <a href="#gantt">Gantt Chart Generator</a>
+    <a href="#playground">Scheduling Playground</a>
+    <a href="#generator">Instance Generator</a>
+  </div>
+  <noscript>Enable JavaScript to use these tools.</noscript>
+  <div id="generatorPanel" hidden>
+    <form class="panel" id="settings">
+      <div class="fields">
+        <label>Problem<select name="kind"><option>FJSP</option><option>JSP</option></select></label>
+        <label>Jobs<input type="number" name="jobs" required value="6" min="1" max="50"></label>
+        <label>Machines<input type="number" name="machines" required value="4" min="1" max="20"></label>
+        <label>Operations per job<input type="number" name="operations" required value="4" min="1" max="20"></label>
+        <label>Choices per operation<input type="number" name="choices" required value="2" min="1" max="4"></label>
+        <label>Max processing time<input type="number" name="duration" required value="12" min="1" max="100000"></label>
+        <label>Latest release<input type="number" name="arrivals" required value="0" min="0" max="1000000"></label>
+        <label>Seed<input type="number" name="seed" required value="42" min="0" max="4294967295"></label>
+      </div>
+      <div class="controls"><button class="primary">Generate</button><button type="button" id="random">New seed</button></div>
+      <small>Processing times are uniform from 1 to the limit. Job 1 arrives at zero. Due dates add 1.5 times minimum total processing time, rounded up. JSP routes shuffle machines each cycle.</small>
+    </form>
+    <div class="controls"><h2>Current instance</h2><button id="json">Export JSON</button><a class="primary" href="#playground">Run simulation →</a></div>
+    <p id="caption" role="status"></p>
+    <div class="scroll"><table><thead><tr><th>Job</th><th>Release</th><th>Due</th><th>Route (machine × time, / separates alternatives)</th></tr></thead><tbody id="route"></tbody></table></div>
+  </div>
+  <div id="playgroundPanel" hidden>
+    <div class="controls">
+      <label>Rule <select id="rule"></select></label>
+      <button id="urgent">Add urgent job</button>
+      <button id="restore">Restore instance</button>
+      <button id="import">Import instance JSON</button><input type="file" hidden id="instanceFile" accept=".json">
+      <button id="transfer" class="primary">Open in Gantt →</button>
+    </div>
+    <p id="case"></p>
+    <div class="controls playback"><button id="play">Play</button><button id="rewind">Rewind</button>
+      <input type="range" id="clock" min="0" value="0" aria-label="Simulation time"><output id="time"></output>
+      <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </div>
+    <small>An urgent job follows job 1’s route and arrives at the cursor, or halfway through a completed run. Each rule is replayed from time zero.</small>
+  </div>
+  <div id="ganttPanel" hidden>
+    <div class="controls">
+      <button id="upload" class="primary">Import CSV / JSON</button><input type="file" id="chartFile" accept=".csv,.json,.txt" hidden>
+      <button id="paste">Paste data</button><button id="example">Load example</button>
+      <label>Rows <select id="axis"><option value="machine">Machines</option><option value="job">Jobs</option></select></label>
+      <label>Palette <select id="palette"><option>Classic</option><option>Cool</option><option>Grayscale</option></select></label>
+    </div>
+    <div id="editor" hidden><textarea id="raw" spellcheck="false" aria-label="CSV / JSON"></textarea><button id="apply">Apply data</button></div>
+    <small>One row per operation. CSV header <code>job,machine,start,end,op</code>. The op field is optional. JSON accepts an array of objects with these keys.</small>
+  </div>
+  <p role="alert" id="error"></p>
+  <div id="figure">
+    <div class="controls"><h2 id="chartTitle"></h2><span id="summary"></span></div>
+    <div class="scroll plot" id="plot"></div>
+    <div class="controls" id="exports"><button id="csv">Export CSV</button><button id="svg">Save SVG</button><button id="png">Save PNG</button><button id="print">Print / PDF</button></div>
+  </div>
+  <div id="comparison" hidden>
+    <h2>Schedule comparison</h2>
+    <small>Full schedules for the same instance. Select a rule to view its chart.</small>
+    <div class="scroll"><table><thead><tr><th>Rule</th><th>Makespan ↓</th><th>Total tardiness ↓</th><th>Utilisation ↑</th></tr></thead><tbody id="metrics"></tbody></table></div>
+    <small>Non-delay scheduling. Each ready job selects its fastest idle machine before dispatch. Ties favour earlier readiness, then job number. Remaining work sums minimum operation times.</small>
+  </div>
+</main>
+<footer class="wrap"><a href="/">← Homepage</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

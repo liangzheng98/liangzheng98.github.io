@@ -1,65 +1,26 @@
 const root = document.documentElement;
 const one = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
-const nav = one('#nav');
-const menu = one('#menu');
-const theme = one('#theme');
 const language = one('#language');
 const chinese = root.lang === 'zh-CN';
-root.classList.add('js');
-menu.hidden = theme.hidden = false;
-
-function setMenu(open) {
-  nav.classList.toggle('open', open);
-  menu.setAttribute('aria-expanded', String(open));
-}
-menu.onclick = () => setMenu(!nav.classList.contains('open'));
-document.addEventListener('click', e => {
-  if (!menu.contains(e.target)) setMenu(false);
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && nav.classList.contains('open')) {
-    setMenu(false);
-    menu.focus();
-  }
-});
 const sections = all('main section');
 const anchors = all('#nav a');
+const motion = window.siteMotion;
+let pendingFrame, renderedSearch;
 function highlight() {
-  const bottom = window.innerHeight + scrollY >= root.scrollHeight - 3;
+  pendingFrame = 0;
+  const bottom = innerHeight + scrollY >= root.scrollHeight - 3;
   const readingLine = Math.max(125, innerHeight / 3);
   const current = bottom ? sections.at(-1) : sections.filter(s => s.getBoundingClientRect().top <= readingLine).pop() || sections[0];
-  for (const a of anchors) {
-    if (a.hash === '#' + current.id) a.setAttribute('aria-current','location');
-    else a.removeAttribute('aria-current');
-  }
+  const active = anchors.find(a => a.hash === '#' + current.id);
+  if (!active?.hasAttribute('aria-current')) motion.mark(active);
 }
-window.addEventListener('scroll', highlight, {passive:true});
-window.addEventListener('resize', highlight);
-highlight();
-
-function updateThemeLabel() {
-  const dark = root.classList.contains('dark');
-  const label = chinese
-    ? (dark ? '切换到浅色模式' : '切换到深色模式')
-    : (dark ? 'Switch to light mode' : 'Switch to dark mode');
-  theme.title = label;
-  theme.setAttribute('aria-label', label);
+function scheduleHighlight() {
+  if (!pendingFrame) pendingFrame = requestAnimationFrame(highlight);
 }
-function setDark(dark) {
-  root.classList.toggle('dark', dark);
-  updateThemeLabel();
-  theme.querySelector('path').setAttribute('d', dark
-    ? 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'
-    : 'M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z');
-}
-let mode;
-try { mode = localStorage.getItem('appearance'); } catch {}
-setDark(mode === 'dark');
-theme.onclick = () => {
-  setDark(!root.classList.contains('dark'));
-  try { localStorage.setItem('appearance', root.classList.contains('dark') ? 'dark' : 'light'); } catch {}
-};
+window.addEventListener('scroll', scheduleHighlight, {passive:true});
+window.addEventListener('resize', scheduleHighlight);
+window.addEventListener('pageshow', highlight);
 
 const papers = all('.paper');
 const news = all('.news-list .entry');
@@ -85,6 +46,7 @@ const paperSize = pageSizeControl('#paper-size', 'paperSize');
 const newsSize = pageSizeControl('#news-size', 'newsSize');
 
 function renderLists() {
+  renderedSearch = location.search;
   const params = new URLSearchParams(location.search);
   const author = params.get('author') === 'first' ? 'first' : 'all';
   for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === author));
@@ -176,8 +138,10 @@ function navigate(sectionId, changes) {
     else url.searchParams.delete(key);
   }
   url.hash = sectionId;
-  if (url.href !== location.href) history.pushState(null, '', url);
+  if (url.href === location.href) return;
+  history.pushState(null, '', url);
   renderLists();
+  motion.enter(one(sectionId === 'news' ? '#news-list' : '#paper-list'), false);
 }
 filters.forEach(button => button.onclick = () => navigate('publications', {
   author: button.dataset.filter === 'first' ? 'first' : null, papers: null
@@ -187,7 +151,9 @@ one('#empty button').onclick = () => {
   navigate('publications', {year: null, author: null, papers: null});
   filters[0].focus({preventScroll: true});
 };
-window.addEventListener('popstate', renderLists);
+window.addEventListener('popstate', () => {
+  if (renderedSearch !== location.search) renderLists();
+});
 
 function labelCitations() {
   for (const link of scholarLinks) {
@@ -253,33 +219,13 @@ function readingAnchor() {
 }
 // Keep the language link usable without JavaScript. Carry filters and the
 // reading position across the two independently addressable documents.
-const readingItems = () => all('main h2, .themes article, .tools, .paper, .entry, .pagination');
-language.onclick = event => {
+language.onclick = () => {
   language.search = location.search;
   language.hash = location.hash;
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  const anchor = readingAnchor();
-  if (!anchor) return;
-  try {
-    sessionStorage.setItem('language-position', JSON.stringify({
-      url: language.href, item: readingItems().indexOf(anchor), top: anchor.getBoundingClientRect().top
-    }));
-  } catch { /* The URL still preserves the selected section and filters. */ }
 };
-window.addEventListener('pageshow', () => {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('language-position'));
-    sessionStorage.removeItem('language-position');
-    if (saved?.url !== location.href) return;
-    const item = readingItems()[saved.item];
-    // Wait for the browser to finish scrolling to the URL fragment.
-    if (item) requestAnimationFrame(() => {
-      scrollBy({top: item.getBoundingClientRect().top - saved.top, behavior: 'instant'});
-    });
-  } catch { /* Storage may be disabled. */ }
-});
 labelCitations();
 renderLists();
+motion.keepPosition('main h2, .themes article, .tools, .paper, .entry, .pagination',{choose:readingAnchor});
 refreshCitations();
 
 // One shared page view per production document load. Filtering and pagination

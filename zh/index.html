@@ -2,6 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <script>
+  (() => {
+    const root = document.documentElement;
+    try { root.classList.toggle('dark', localStorage.getItem('appearance') === 'dark'); } catch {}
+    root.classList.add('js');
+  })();
+</script>
+<style>html.dark { background: #101a2b; color-scheme: dark }</style>
+
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>郑良 (Liang Zheng) | 北京理工大学</title>
   <meta name="description" content="郑良（Liang Zheng），北京理工大学机械工程博士研究生，研究方向包括动态生产调度、强化学习、组合优化与智能制造。个人主页收录学术论文、研究动态和教育经历。">
@@ -54,8 +63,9 @@
 
   <link rel="icon" href="/images/favicon.ico">
   <link rel="stylesheet" href="/assets/css/academicons.css">
-  <link rel="stylesheet" href="/assets/css/home.css?v=1797157850">
-  <script src="/assets/js/home.js?v=1797157850" defer></script>
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797241037">
+  <script blocking="render" src="/assets/js/header.js?v=1797241037" defer></script>
+  <script blocking="render" src="/assets/js/home.js?v=1797241037" defer></script>
 </head>
 <body>
 <a class="skip" href="#publications">跳至学术论文</a>
@@ -67,6 +77,9 @@
     </a>
     <nav id="nav" aria-label="主导航">
       <a href="#about-me">个人简介</a><a href="#research-interests">研究方向</a><a href="#publications">学术论文</a><a href="#news">最新动态</a><a href="#education">教育经历</a>
+      <a href="/zh/resources/journals/">学术资源</a>
+      <a href="/zh/tools/">在线工具</a>
+      <a href="/zh/playtime/">休闲一刻</a>
     </nav>
     <a id="language" href="/" lang="en" hreflang="en" aria-label="Switch to English" title="Switch to English">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
@@ -80,6 +93,7 @@
     </button>
   </div>
 </header>
+
 <main class="wrap">
   <section id="about-me" class="hero" aria-labelledby="name">
     <div class="portrait">

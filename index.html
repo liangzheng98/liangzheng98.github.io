@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+  (() => {
+    const root = document.documentElement;
+    try { root.classList.toggle('dark', localStorage.getItem('appearance') === 'dark'); } catch {}
+    root.classList.add('js');
+  })();
+</script>
+<style>html.dark { background: #101a2b; color-scheme: dark }</style>
+
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Liang Zheng (郑良) | Beijing Institute of Technology</title>
   <meta name="description" content="Liang Zheng (郑良) is a Ph.D. candidate in Mechanical Engineering at Beijing Institute of Technology, researching dynamic scheduling and smart manufacturing.">
@@ -54,8 +63,9 @@
 
   <link rel="icon" href="/images/favicon.ico">
   <link rel="stylesheet" href="/assets/css/academicons.css">
-  <link rel="stylesheet" href="/assets/css/home.css?v=1797157850">
-  <script src="/assets/js/home.js?v=1797157850" defer></script>
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797241037">
+  <script blocking="render" src="/assets/js/header.js?v=1797241037" defer></script>
+  <script blocking="render" src="/assets/js/home.js?v=1797241037" defer></script>
 </head>
 <body>
 <a class="skip" href="#publications">Skip to publications</a>
@@ -67,6 +77,9 @@
     </a>
     <nav id="nav" aria-label="Main">
       <a href="#about-me">About</a><a href="#research-interests">Research</a><a href="#publications">Publications</a><a href="#news">News</a><a href="#education">Education</a>
+      <a href="/resources/journals/">Resources</a>
+      <a href="/tools/">Tools</a>
+      <a href="/playtime/">Playtime</a>
     </nav>
     <a id="language" href="/zh/" lang="zh-CN" hreflang="zh-CN" aria-label="切换到中文" title="切换到中文">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
@@ -80,6 +93,7 @@
     </button>
   </div>
 </header>
+
 <main class="wrap">
   <section id="about-me" class="hero" aria-labelledby="name">
     <div class="portrait">

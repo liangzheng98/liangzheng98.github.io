@@ -1,0 +1,100 @@
+.finder {padding-top:40px}
+.heading,.query,.criteria,.listbar,.search,fieldset div,.meta {display:flex;align-items:center;gap:14px}
+.heading {justify-content:space-between;margin-bottom:26px}
+.heading h1 {font-size:clamp(34px,4vw,49px);margin:10px 0 12px}
+.heading p {font-size:15px}
+.books {width:218px;color:var(--accent);flex:none}
+#finder {padding:20px;border-radius:15px;border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 52%,var(--bg))}
+.finder input,.finder select,.search {font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:0 11px;min-width:0;height:40px;border-radius:8px}
+.finder input::placeholder {color:var(--copy);opacity:.85}
+.search {flex:1;gap:8px;height:45px}
+.search:focus-within {border-color:var(--accent)}
+.search svg {stroke:var(--accent);stroke-width:1.8;fill:none;width:20px;flex:none}
+.search input {padding:0;border:none;flex:1;font-size:16px;outline:none}
+.query select {height:45px;color:var(--accent);font-weight:600}
+.criteria {align-items:end;margin-top:14px}
+.criteria label,.criteria fieldset {flex:1;min-width:0;margin:0;padding:0;border:none}
+.criteria label:first-child {flex:1.4}
+.criteria fieldset {flex:1.6}
+.criteria select,.criteria input {width:100%}
+.criteria fieldset div {gap:7px}
+.criteria label span,legend {display:block;font-size:13px;font-weight:600;padding:0;margin-bottom:5px}
+.criteria button {height:40px;padding:0 10px;font-size:14px;color:var(--accent)}
+.listbar {margin:25px 0 14px;font-size:14px}
+.listbar select {height:36px;padding-inline:8px;cursor:pointer}
+.finder .pagination {border-top:0;padding:20px 0 10px}
+#count {font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink);font-size:16px;margin-right:auto}
+#saved {border-radius:7px;padding:6px 10px}
+#saved[aria-pressed=true],#saved:hover,.meta b {background:var(--soft);color:var(--accent)}
+#saved span {font-variant-numeric:tabular-nums;margin-left:3px}
+#journals {margin:0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);overflow-anchor:none}
+#journals li[inert] {visibility:hidden}
+.columns,#journals li {display:grid;grid-template-columns:minmax(0,1fr) max(94px,11%) max(102px,13%) max(64px,10%) 40px;align-items:center;text-align:center;padding:16px;gap:4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:14px}
+.columns {background:var(--soft);font-weight:600;border-radius:9px 9px 0 0;padding-block:0}
+.js .columns {position:sticky;top:75px;z-index:2}
+.columns button {display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;white-space:nowrap}
+.columns button:focus-visible {outline-offset:-3px;border-radius:6px}
+.columns button:disabled {cursor:default;color:inherit}
+.columns [aria-sort] {color:var(--accent)}
+.columns button[data-sort="name"] {justify-content:flex-start}
+.columns button:not(:disabled)::after {
+  content:"";width:10px;height:14px;background:currentColor;opacity:.58;
+  clip-path:polygon(50% 0,100% 39%,0 39%,50% 0,50% 100%,0 61%,100% 61%,50% 100%);
+}
+.columns [aria-sort] button:not(:disabled)::after {
+  opacity:1;
+  background:linear-gradient(currentColor 50%,color-mix(in srgb,currentColor 42%,transparent) 50%);
+}
+.columns [aria-sort="descending"] button::after {transform:rotate(180deg)}
+.columns button:hover::after {opacity:1}
+#journals li {grid-column:1;scroll-margin-top:50px}
+.journal {text-align:left}
+.journal a {font-weight:600;color:var(--ink);font-size:16px;line-height:1.4}
+.journal a:hover,.journal a span {color:var(--accent)}
+.journal a span {font-size:13px}
+.meta {margin-top:5px;gap:10px;font-size:12px}
+.meta b,.yes {border-radius:5px;padding:1px 7px;font-size:12px}
+.yes {background:#e4f6f0;color:#106451;font-weight:700;justify-self:center}
+.dark .yes {color:#75e5c4;background:#183d3f}
+.jif {font-size:18px}
+.star {display:grid;place-items:center;width:100%;height:38px;color:var(--copy)}
+.star[aria-pressed=true] svg {fill:#ffc753;stroke:#ba8010}
+.finder details,#no-match {padding:22px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.finder summary {cursor:pointer;color:var(--ink);font-weight:600}
+.finder details a {color:var(--accent)}
+@media(max-width:850px){
+  .books{width:145px}.criteria{display:grid;grid-template-columns:1fr 1fr}
+  .criteria button{grid-column:2;justify-self:end;height:26px}
+  #finder{position:relative}.criteria label:first-child{min-width:0}
+}
+@media(max-width:800px){
+  .js .columns{top:65px}
+}
+@media(max-width:680px){
+  .columns{grid-template-columns:1fr 1fr 1.1fr .7fr;padding-inline:7px;gap:2px;font-size:13px}
+  .columns button{min-height:44px;gap:4px}
+  .columns button[data-sort="name"]{justify-content:center}
+  .columns [role="columnheader"]:last-child{position:absolute;width:1px;height:1px;overflow:hidden}
+  .finder{padding-top:25px}.heading p{text-align:center}.heading{margin-bottom:17px}.books{display:none}
+  #finder{padding:13px}.query{display:grid;grid-template-columns:1fr;gap:10px}
+  .criteria{gap:10px;margin-top:10px}.criteria button{position:absolute;top:68px;right:12px;height:44px}
+  .query select{justify-self:start;height:40px}
+  .listbar{gap:5px;flex-wrap:wrap;margin:15px 0 5px;font-size:13px}
+  #count{font-size:14px}#saved{padding:5px}
+  .listbar select{font-size:13px;padding-inline:4px}
+  .finder .pagination{gap:8px}
+  .page-numbers .extra-page{display:none}
+  #journals li{padding:15px 0;grid-template-columns:auto auto 1fr 38px;gap:10px 14px;text-align:left}
+  .journal{grid-column:1/4}.save-cell{grid-area:1/4;align-self:start}
+  .top{justify-self:start}.jif{font-size:15px}.jif:before{content:"JIF ";font-size:12px;font-weight:400}
+  .criteria input,.criteria select{padding:0 5px}
+}
+@media(max-width:420px){
+  #count .unit{display:none}
+  .listbar .page-size{gap:4px}
+}
+@media(max-width:365px){
+  .columns{padding-inline:2px;font-size:12px}
+  .columns button{gap:3px}
+  .columns button:not(:disabled)::after{width:8px;height:12px}
+}

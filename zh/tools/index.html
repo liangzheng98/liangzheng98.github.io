@@ -1,0 +1,132 @@
+
+
+
+
+
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script>
+  (() => {
+    const root = document.documentElement;
+    try { root.classList.toggle('dark', localStorage.getItem('appearance') === 'dark'); } catch {}
+    root.classList.add('js');
+  })();
+</script>
+<style>html.dark { background: #101a2b; color-scheme: dark }</style>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>在线工具 | 郑良</title>
+  <meta name="description" content="生成车间调度算例，比较七种调度规则，模拟紧急插单并导出甘特图。计算和文件处理均在浏览器中完成。">
+  <link rel="canonical" href="https://liangzheng98.github.io/zh/tools/">
+  <link rel="alternate" hreflang="en" href="https://liangzheng98.github.io/tools/">
+  <link rel="alternate" hreflang="zh-CN" href="https://liangzheng98.github.io/zh/tools/">
+  <link rel="alternate" hreflang="x-default" href="https://liangzheng98.github.io/tools/">
+
+  <link rel="icon" href="/images/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797241037">
+  <link rel="modulepreload" href="/assets/js/scheduling.mjs">
+  <link rel="modulepreload" href="/assets/js/gantt.mjs">
+  <link rel="stylesheet" href="/assets/css/tools.css?v=1797241037">
+  <script blocking="render" src="/assets/js/header.js?v=1797241037" defer></script>
+  <script blocking="render" type="module" src="/assets/js/tools.mjs?v=1797241037"></script>
+</head>
+<body id="top">
+<a class="skip" href="#workspace">跳至工具</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/zh/#about-me">
+      <svg viewBox="0 0 34 32" aria-hidden="true"><rect x="1" y="3" width="21" height="6" rx="2"/><rect x="12" y="13" width="21" height="6" rx="2"/><rect x="5" y="23" width="15" height="6" rx="2"/></svg>
+      <span>郑良</span>
+    </a>
+    <nav id="nav" aria-label="主导航">
+      <a href="/zh/#about-me">个人简介</a><a href="/zh/#research-interests">研究方向</a><a href="/zh/#publications">学术论文</a><a href="/zh/#news">最新动态</a><a href="/zh/#education">教育经历</a>
+      <a href="/zh/resources/journals/">学术资源</a>
+      <a href="/zh/tools/" aria-current="page">在线工具</a>
+      <a href="/zh/playtime/">休闲一刻</a>
+    </nav>
+    <a id="language" href="/tools/" lang="en" hreflang="en" aria-label="Switch to English" title="Switch to English">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <span>EN</span>
+    </a>
+    <button id="theme" aria-label="切换到深色模式" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg>
+    </button>
+    <button id="menu" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap studio" id="workspace">
+  <div class="eyebrow">在线工具</div>
+  <h1>生产调度实验室</h1>
+  <p>生成车间算例，比较调度规则，导出甘特图。所有计算和文件处理均在本机完成。</p>
+  <div class="tabs">
+    <a href="#gantt">甘特图生成器</a>
+    <a href="#playground">调度算法演示</a>
+    <a href="#generator">随机算例生成器</a>
+  </div>
+  <noscript>请启用 JavaScript 使用调度工具。</noscript>
+  <div id="generatorPanel" hidden>
+    <form class="panel" id="settings">
+      <div class="fields">
+        <label>算例类型<select name="kind"><option>FJSP</option><option>JSP</option></select></label>
+        <label>工件数<input type="number" name="jobs" required value="6" min="1" max="50"></label>
+        <label>机器数<input type="number" name="machines" required value="4" min="1" max="20"></label>
+        <label>每件工序数<input type="number" name="operations" required value="4" min="1" max="20"></label>
+        <label>每道工序候选机器数<input type="number" name="choices" required value="2" min="1" max="4"></label>
+        <label>最长加工时间<input type="number" name="duration" required value="12" min="1" max="100000"></label>
+        <label>最晚到达时间<input type="number" name="arrivals" required value="0" min="0" max="1000000"></label>
+        <label>随机种子<input type="number" name="seed" required value="42" min="0" max="4294967295"></label>
+      </div>
+      <div class="controls"><button class="primary">生成算例</button><button type="button" id="random">换个种子</button></div>
+      <small>加工时间从 1 到设定上限均匀抽取。工件 1 在时刻 0 到达。交期为到达时间加最短加工总时长的 1.5 倍，向上取整。JSP 每轮随机遍历机器。</small>
+    </form>
+    <div class="controls"><h2>当前算例</h2><button id="json">导出 JSON</button><a class="primary" href="#playground">进入演示 →</a></div>
+    <p id="caption" role="status"></p>
+    <div class="scroll"><table><thead><tr><th>工件</th><th>到达</th><th>交期</th><th>工艺路线（机器 × 时间，斜线分隔候选项）</th></tr></thead><tbody id="route"></tbody></table></div>
+  </div>
+  <div id="playgroundPanel" hidden>
+    <div class="controls">
+      <label>规则 <select id="rule"></select></label>
+      <button id="urgent">插入紧急订单</button>
+      <button id="restore">恢复原算例</button>
+      <button id="import">导入算例 JSON</button><input type="file" hidden id="instanceFile" accept=".json">
+      <button id="transfer" class="primary">送至甘特图 →</button>
+    </div>
+    <p id="case"></p>
+    <div class="controls playback"><button id="play">播放</button><button id="rewind">回到起点</button>
+      <input type="range" id="clock" min="0" value="0" aria-label="模拟时间"><output id="time"></output>
+      <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </div>
+    <small>插单时，在当前时刻加入与工件 1 路线相同的紧急件，并按原规则从头回放。若已结束，插单时刻取原工期中点。</small>
+  </div>
+  <div id="ganttPanel" hidden>
+    <div class="controls">
+      <button id="upload" class="primary">导入 CSV / JSON</button><input type="file" id="chartFile" accept=".csv,.json,.txt" hidden>
+      <button id="paste">粘贴数据</button><button id="example">载入示例</button>
+      <label>纵轴 <select id="axis"><option value="machine">机器</option><option value="job">工件</option></select></label>
+      <label>配色 <select id="palette"><option>经典</option><option>冷色</option><option>灰阶</option></select></label>
+    </div>
+    <div id="editor" hidden><textarea id="raw" spellcheck="false" aria-label="CSV / JSON"></textarea><button id="apply">更新图表</button></div>
+    <small>每行一道工序，CSV 表头为 <code>job,machine,start,end,op</code>，op 可省略。JSON 使用同名字段的对象数组。</small>
+  </div>
+  <p role="alert" id="error"></p>
+  <div id="figure">
+    <div class="controls"><h2 id="chartTitle"></h2><span id="summary"></span></div>
+    <div class="scroll plot" id="plot"></div>
+    <div class="controls" id="exports"><button id="csv">导出 CSV</button><button id="svg">下载 SVG</button><button id="png">下载 PNG</button><button id="print">打印 / PDF</button></div>
+  </div>
+  <div id="comparison" hidden>
+    <h2>调度结果对比</h2>
+    <small>各规则均使用完整算例。点击规则切换上方甘特图。</small>
+    <div class="scroll"><table><thead><tr><th>调度规则</th><th>最大完工时间 ↓</th><th>总拖期 ↓</th><th>机器利用率 ↑</th></tr></thead><tbody id="metrics"></tbody></table></div>
+    <small>采用非延迟调度，每个就绪工件先选空闲机器中加工时间最短者，再按规则选择工件。同优先级按就绪时间、工件编号排序。剩余工作量按各工序最短加工时间求和。</small>
+  </div>
+</main>
+<footer class="wrap"><a href="/zh/">← 返回主页</a><a href="#top">返回顶部 ↑</a></footer>
+</body>
+</html>

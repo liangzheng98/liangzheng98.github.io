@@ -1,0 +1,205 @@
+
+
+
+
+
+
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script>
+  (() => {
+    const root = document.documentElement;
+    try { root.classList.toggle('dark', localStorage.getItem('appearance') === 'dark'); } catch {}
+    root.classList.add('js');
+  })();
+</script>
+<style>html.dark { background: #101a2b; color-scheme: dark }</style>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>休闲一刻 | 郑良</title>
+  <meta name="description" content="在最短旅途和背包挑战中体验旅行商问题与 0/1 背包问题。参加每日挑战，对比你的方案和最优解。">
+  <link rel="canonical" href="https://liangzheng98.github.io/zh/playtime/">
+  <link rel="alternate" hreflang="en" href="https://liangzheng98.github.io/playtime/">
+  <link rel="alternate" hreflang="zh-CN" href="https://liangzheng98.github.io/zh/playtime/">
+  <link rel="alternate" hreflang="x-default" href="https://liangzheng98.github.io/playtime/">
+
+  <link rel="icon" href="/images/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/home.css?v=1797241037">
+  <link rel="stylesheet" href="/assets/css/playtime.css?v=1797241037">
+  <link rel="modulepreload" href="/assets/js/playtime-core.mjs">
+  <script blocking="render" src="/assets/js/header.js?v=1797241037" defer></script>
+  <script blocking="render" type="module" src="/assets/js/playtime.mjs?v=1797241037"></script>
+</head>
+<body id="top">
+<a class="skip" href="#play">跳至游戏</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/zh/#about-me">
+      <svg viewBox="0 0 34 32" aria-hidden="true"><rect x="1" y="3" width="21" height="6" rx="2"/><rect x="12" y="13" width="21" height="6" rx="2"/><rect x="5" y="23" width="15" height="6" rx="2"/></svg>
+      <span>郑良</span>
+    </a>
+    <nav id="nav" aria-label="主导航">
+      <a href="/zh/#about-me">个人简介</a><a href="/zh/#research-interests">研究方向</a><a href="/zh/#publications">学术论文</a><a href="/zh/#news">最新动态</a><a href="/zh/#education">教育经历</a>
+      <a href="/zh/resources/journals/">学术资源</a>
+      <a href="/zh/tools/">在线工具</a>
+      <a href="/zh/playtime/" aria-current="page">休闲一刻</a>
+    </nav>
+    <a id="language" href="/playtime/" lang="en" hreflang="en" aria-label="Switch to English" title="Switch to English">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+      <span>EN</span>
+    </a>
+    <button id="theme" aria-label="切换到深色模式" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg>
+    </button>
+    <button id="menu" aria-label="导航菜单" aria-controls="nav" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <symbol id="pt-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="pt-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="pt-medal" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 1 1-10 0zm0 1H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 3v5m-5 1h10"/></symbol>
+  <symbol id="pt-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></symbol>
+  <symbol id="pt-shuffle" viewBox="0 0 24 24"><path d="M3 5h2c6 0 7 14 14 14h2m-4-4 4 4-4 3M3 19h2c2 0 3-1 5-4m4-7c2-3 3-3 7-3m-4-3 4 3-4 4"/></symbol>
+  <symbol id="pt-undo" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6m-6-6h11q7 0 7 6v3"/></symbol>
+  <symbol id="pt-clear" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 13q0 2 2 2h8q2 0 2-2l1-13m-9 4v7m4-7v7"/></symbol>
+  <symbol id="pt-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="pt-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="pt-star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 5 1.4 7L12 18l-6.2 3.3 1.4-7L2 9.3l7-.8Z"/></symbol>
+  <symbol id="pt-drop" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 1 6 0M5 12V9a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v3M3 12h2v6H3zm16 0h2v6h-2zM5 9v11q0 2 2 2h10q2 0 2-2V9M9 21v-7h6v7M10 9h4"/></symbol>
+  <symbol id="gear-camera" viewBox="0 0 48 48"><path fill="#fff2ce" d="M4 15h10l4-6h13l4 6h8v25H4Z"/><path fill="#5484ba" d="M4 20h39v16H4Z"/><circle cx="24" cy="27" r="11" fill="#fff9ed"/><circle cx="24" cy="27" r="7" fill="#264b73"/><path d="m21 25 2-2" stroke="white"/></symbol>
+  <symbol id="gear-book" viewBox="0 0 48 48"><path d="M9 11q0-4 5-4h23v31H14q-5 0-5-4Z" fill="#eb886b"/><path d="M15 8v25" stroke="#9a4838"/><path d="M37 34H13a4 4 0 0 0 0 8h24Z" fill="#fff8db"/><path d="M19 14h12v7H19Z" fill="#ffe4ab"/></symbol>
+  <symbol id="gear-bottle" viewBox="0 0 48 48"><rect x="18" y="4" width="12" height="7" rx="2" fill="#ffd477"/><path d="M18 11v4q-6 4-6 9v14q0 5 5 5h14q5 0 5-5V24q0-6-6-9v-4Z" fill="#bcebf2"/><path d="M12 25q6-4 12 0t12 0v13q0 5-5 5H17q-5 0-5-5Z" fill="#58b4da"/><path d="M18 28v9" stroke="white"/></symbol>
+  <symbol id="gear-tent" viewBox="0 0 48 48"><path d="m3 39 15-29h13l15 29Z" fill="#ffce72"/><path d="m18 10 15 29H3Z" fill="#ed9263"/><path d="m18 21-7 18h14Z" fill="#344e69"/><path d="m15 5 3 5 3-5"/></symbol>
+  <symbol id="gear-laptop" viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="27" rx="3" fill="#9bc0e3"/><path fill="#628bcb" d="M10 12h28v19H10Z"/><path d="m15 20 4-4m-3 10 9-9" stroke="#cee9fa"/><path d="M2 35h44l-5 5H7Z" fill="#e6eefa"/></symbol>
+  <symbol id="gear-phones" viewBox="0 0 48 48"><path d="M7 30V22a17 17 0 0 1 34 0v8" stroke-width="5"/><path d="M9 27v-5a15 15 0 0 1 30 0v5" stroke="#78aad9" stroke-width="2.5"/><rect x="4" y="22" width="13" height="19" rx="5" fill="#79a4ea"/><rect x="31" y="22" width="13" height="19" rx="5" fill="#79a4ea"/><path d="M12 27v9m24-9v9"/></symbol>
+  <symbol id="gear-boots" viewBox="0 0 48 48"><path d="M6 8h19l2 13q2 5 11 6 5 0 5 8v4H6Z" fill="#d8965d"/><path fill="#344e69" d="M5 35h39v6H5Z"/><path d="M20 14h6m-5 5h6m-4 5h6M7 27q7-1 10 7M7 9h17" stroke="#ffdc93"/></symbol>
+  <symbol id="gear-torch" viewBox="0 0 48 48"><g transform="rotate(32 24 24)"><path fill="#6fa8dd" d="M13 6h22v11l-5 6v20H18V23l-5-6Z"/><path d="M13 6h22v8H13Z" fill="#ffdc75"/><path d="M18 24h12M24 29v4"/></g></symbol>
+  <symbol id="gear-sleep" viewBox="0 0 48 48"><g transform="rotate(-20 24 24)"><rect x="11" y="4" width="26" height="40" rx="12" fill="#52b4a0"/><rect x="16" y="8" width="16" height="10" rx="5" fill="#ffdf91"/><path d="M11 22q12 4 26 0M11 28q12 4 26 0M12 34q12 4 24 0"/></g></symbol>
+  <symbol id="gear-kit" viewBox="0 0 48 48"><path d="M16 13V8h16v5"/><rect x="4" y="13" width="40" height="27" rx="5" fill="#ed7869"/><path d="M21 18h6v5h5v6h-5v5h-6v-5h-5v-6h5Z" fill="#fff" stroke="none"/></symbol>
+  <symbol id="gear-radio" viewBox="0 0 48 48"><path d="m12 18 25-14M9 16v-4h22v4"/><rect x="4" y="16" width="40" height="25" rx="4" fill="#fbc176"/><circle cx="16" cy="29" r="8" fill="#546d89"/><path d="M29 23h10m-10 5h10m-10 5h3m4 0h3"/></symbol>
+  <symbol id="gear-binoculars" viewBox="0 0 48 48"><path d="M11 9h9l4 25H3Z" fill="#679aa7"/><path d="M28 9h9l8 25H24Z" fill="#679aa7"/><path d="M21 20h6v8h-6Z" fill="#ffce7c"/><circle cx="13" cy="34" r="9" fill="#a3dfee"/><circle cx="35" cy="34" r="9" fill="#a3dfee"/><path d="m10 34 2-2m20 2 2-2" stroke="white"/></symbol>
+  <symbol id="gear-jacket" viewBox="0 0 48 48"><path d="M16 11V5h16v6l7 4 7 19-8 3-5-12v17H15V25l-5 12-8-3 7-19Z" fill="#f99b67"/><path d="m16 6 8 9 8-9m-8 9v27M19 29v5m10-5v5"/></symbol>
+  <symbol id="gear-umbrella" viewBox="0 0 48 48"><path d="M24 5v34a5 5 0 0 1-10 0"/><path d="M3 25a21 17 0 0 1 42 0q-7-6-14 0-7-6-14 0-7-6-14 0Z" fill="#e67a72"/><path d="M17 25q-1-12 7-17 7 6 7 17-7-6-14 0Z" fill="#ffe7b9"/></symbol>
+  <symbol id="gear-battery" viewBox="0 0 48 48"><rect x="9" y="5" width="30" height="38" rx="5" fill="#6ac2a3"/><path d="M17 9h4m4 0h4"/><path d="M26 14 15 28h8l-1 9 11-15h-8Z" fill="#ffec9d"/></symbol>
+  <symbol id="gear-food" viewBox="0 0 48 48"><path d="M5 22 30 7l13 15v14H5Z" fill="#ffc477"/><path d="M5 24h38v7H5Z" fill="#6ac28c"/><path d="M5 31h38v6H5Z" fill="#f08567"/><path d="M4 36h40v5H4Z" fill="#ffdd9b"/><path d="m19 19 3-2m6-3 2 1"/></symbol>
+  <symbol id="gear-tripod" viewBox="0 0 48 48"><path d="m20 18-14 24m20-24 15 24M23 18v24M8 10h30l6 6" stroke-width="3"/><rect x="15" y="6" width="16" height="13" rx="3" fill="#80a8d0"/><path d="M19 4h8v5h-8Z" fill="#ffc978"/></symbol>
+  <symbol id="gear-flask" viewBox="0 0 48 48"><rect x="13" y="5" width="22" height="38" rx="5" fill="#ecaf65"/><path d="M13 13h22v5H13Z" fill="#fff2d6"/><path d="M18 23v14" stroke="#ffe8ad" stroke-width="3"/></symbol>
+  <symbol id="gear-ball" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#e9f1f6"/><path d="m24 16 9 6-4 10H19l-4-10Zm0 0V6m-9 16-9-5m27 5 9-5M19 32l-7 6m17-6 7 6" fill="#4c789c"/></symbol>
+  <symbol id="gear-mat" viewBox="0 0 48 48"><g transform="rotate(-23 24 24)"><rect x="3" y="14" width="42" height="21" rx="9" fill="#61c1b7"/><ellipse cx="37" cy="24.5" rx="8" ry="10.5" fill="#b1e8cc"/><path d="M36 20q-6 4 0 9t2-6"/><path d="M12 14h5v21h-5Zm10 0h5v21h-5Z" fill="#f5b363"/></g></symbol>
+</svg>
+
+<main class="wrap play" id="play" tabindex="-1">
+  <div class="play-heading">
+    <h1 id="play-title">休闲一刻</h1>
+    <a href="#games" id="all-games" class="pt-link" hidden>
+      <svg aria-hidden="true"><use href="#pt-back"/></svg>休闲一刻
+    </a>
+    <button class="pt-link" id="open-scores" aria-haspopup="dialog" hidden>
+      <svg aria-hidden="true"><use href="#pt-medal"/></svg>我的成绩
+    </button>
+  </div>
+  <div id="lobby">
+    <p class="play-caption">一次旅行，两道难题。怎么走最短？背包里装什么最值？</p>
+    <noscript>请启用 JavaScript 开始游戏。</noscript>
+    <div class="game-cards">
+        <article class="game-card" aria-labelledby="card-tour">
+          <a class="game-cover" href="#tour" aria-label="最短旅途" tabindex="-1"><img src="/assets/playtime/tour.svg?v=1797241037" width="600" height="240" alt=""></a>
+          <div class="card-info">
+            <h2 id="card-tour">最短旅途</h2>
+            <p>走遍所有城市，再回到起点。你能把路程缩短到多少？</p>
+            <div class="card-actions">
+              <a class="pt-button primary" href="#tour" aria-label="最短旅途 · 开始挑战">开始挑战<svg aria-hidden="true"><use href="#pt-arrow"/></svg></a>
+              <a class="pt-link daily-entry" href="#tour/daily" aria-label="最短旅途 · 每日挑战"><svg aria-hidden="true"><use href="#pt-calendar"/></svg>每日挑战</a>
+            </div>
+          </div>
+        </article>
+        <article class="game-card" aria-labelledby="card-pack">
+          <a class="game-cover" href="#pack" aria-label="背包挑战" tabindex="-1"><img src="/assets/playtime/pack.svg?v=1797241037" width="600" height="240" alt=""></a>
+          <div class="card-info">
+            <h2 id="card-pack">背包挑战</h2>
+            <p>背包有重量限制。挑选旅行用品，让总价值尽可能高。</p>
+            <div class="card-actions">
+              <a class="pt-button primary" href="#pack" aria-label="背包挑战 · 开始挑战">开始挑战<svg aria-hidden="true"><use href="#pt-arrow"/></svg></a>
+              <a class="pt-link daily-entry" href="#pack/daily" aria-label="背包挑战 · 每日挑战"><svg aria-hidden="true"><use href="#pt-calendar"/></svg>每日挑战</a>
+            </div>
+          </div>
+        </article>
+    </div>
+    <p class="daily-note"><svg aria-hidden="true"><use href="#pt-calendar"/></svg>每日挑战在北京时间零点更新，所有人拿到同一道题。</p>
+  </div>
+  <div id="game" hidden>
+    <div class="game-head">
+      <h1 id="game-title" tabindex="-1"></h1>
+      <p id="game-guide"></p>
+    </div>
+    <div class="game-toolbar">
+      <div id="levels" role="group" aria-label="选择难度"></div>
+      <span id="daily-info" hidden></span>
+      <div class="mode-actions">
+        <button class="pt-link" id="new-puzzle"><svg aria-hidden="true"><use href="#pt-shuffle"/></svg>换一题</button>
+        <button class="pt-link" id="mode-switch"></button>
+      </div>
+    </div>
+    <div class="game-work">
+      <div id="board" role="group" aria-labelledby="game-title">
+        <div id="compare" role="group" aria-label="查看方案" hidden>
+          <button id="mine"></button><button id="optimal"></button>
+        </div>
+        <div id="map" hidden>
+          <svg id="paths" aria-hidden="true" viewBox="0 0 600 400"></svg>
+          <div id="cities"></div>
+        </div>
+        <div id="gear" hidden></div>
+        <p id="view-detail" aria-live="polite"></p>
+      </div>
+      <div class="game-side">
+        <div id="progress">
+          <div class="reading">
+            <div id="stats" aria-live="polite" aria-atomic="true"></div>
+            <p id="notice" role="status"></p>
+          </div>
+          <div id="selection"></div>
+          <div class="move-controls">
+            <button id="undo" class="pt-button"><svg aria-hidden="true"><use href="#pt-undo"/></svg>撤销</button>
+            <button id="clear" class="pt-button"><svg aria-hidden="true"><use href="#pt-clear"/></svg>清空</button>
+            <button id="finish" class="pt-button primary"></button>
+          </div>
+        </div>
+        <div id="result" hidden>
+          <h2 id="verdict" tabindex="-1"></h2>
+          <div id="rating"></div>
+          <div id="totals"></div>
+          <p id="difference"></p>
+          <button id="again" class="pt-button primary">再试一次</button>
+          <button id="advance" class="pt-button"></button>
+        </div>
+      </div>
+    </div>
+    <details id="explanation">
+      <summary id="learn"></summary>
+      <p id="lesson"></p>
+      <p id="scoring"></p>
+    </details>
+  </div>
+</main>
+<dialog class="records" id="records" aria-labelledby="score-title">
+  <div class="record-heading">
+    <h2 id="score-title">我的成绩</h2>
+    <button id="close-scores" aria-label="关闭"><svg aria-hidden="true"><use href="#pt-close"/></svg></button>
+  </div>
+  <table><thead><tr>
+    <th scope="col">难度</th>
+    <th scope="col">最短旅途</th>
+    <th scope="col">背包挑战</th>
+  </tr></thead><tbody id="record-rows"></tbody></table>
+  <p id="storage-note"></p>
+</dialog>
+<footer class="wrap"><a href="/zh/">← 返回主页</a><a id="back-to-top" href="#top">返回顶部 ↑</a></footer>
+</body>
+</html>
