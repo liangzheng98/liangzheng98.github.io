@@ -106,9 +106,10 @@ function onRouteClick(selector, follow) {
 function scrollToSection(target) {
   const behavior = reduced.matches ? 'instant' : 'smooth';
   const distance = Math.abs(target.getBoundingClientRect().top - one('header').offsetHeight);
-  // A long jump across multiple screens is easier to follow as a single dissolve.
-  if (distance > innerHeight && !reduced.matches && document.startViewTransition) {
-    document.startViewTransition(() => target.scrollIntoView({block:'start',behavior:'instant'}));
+  // Skip long scrolls and fade the live content, leaving the header interactive.
+  if (distance > innerHeight && !reduced.matches) {
+    target.scrollIntoView({block:'start',behavior:'instant'});
+    enter(one('main'),false);
   } else {
     target.scrollIntoView({block:'start',behavior});
   }
@@ -166,7 +167,14 @@ function keepPosition(selector, {choose, reserve} = {}) {
   window.addEventListener('pageshow',align,{once:true});
 }
 window.siteMotion = {enter, mark, scrollToSection, keepPosition, onRouteClick};
-if (!('onpagereveal' in window) && document.referrer.startsWith(location.origin+'/') &&
-    performance.getEntriesByType('navigation')[0]?.type === 'navigate') enter(one('main'),false);
+// Animate the real document, so links and controls work throughout the transition.
+if ('onpagereveal' in window) {
+  window.addEventListener('pagereveal', e => {
+    if (e.viewTransition) enter(one('main'),false);
+  });
+} else if (document.referrer.startsWith(location.origin+'/') &&
+           performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  enter(one('main'),false);
+}
 
 })();

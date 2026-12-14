@@ -128,19 +128,13 @@ dialog textarea{width:min(550px,78vw);height:170px;font:inherit}
 /* Keep restored scroll positions and URL fragments instant. Only user actions animate. */
 @media (prefers-reduced-motion:no-preference) {
  @view-transition {navigation:auto}
- header{view-transition-name:site-header}
+ /* Only snapshot the decorative underline. Captured links cannot receive clicks. */
+ :root{view-transition-name:none}
  #nav .nav-line{view-transition-name:nav-line}
- ::view-transition{pointer-events:none;overflow:clip;background:var(--bg)}
- ::view-transition-group(root),::view-transition-group(site-header){animation:none}
- ::view-transition-old(root),::view-transition-new(root),::view-transition-new(site-header){animation:none;mix-blend-mode:normal}
- ::view-transition-old(root){animation:page-leave .08s ease-out both}
- ::view-transition-new(root){animation:page-enter .18s cubic-bezier(.22,.65,.3,1) both}
- ::view-transition-group(site-header){z-index:1}
- ::view-transition-old(site-header),::view-transition-old(nav-line){display:none}
- ::view-transition-group(nav-line){z-index:2;animation-duration:.22s;animation-timing-function:cubic-bezier(.22,.65,.3,1)}
+ ::view-transition{pointer-events:none;overflow:clip}
+ ::view-transition-old(nav-line){display:none}
+ ::view-transition-group(nav-line){animation-duration:.22s;animation-timing-function:cubic-bezier(.22,.65,.3,1)}
  ::view-transition-new(nav-line){animation:none;mix-blend-mode:normal}
- @keyframes page-leave{to{opacity:0}}
- @keyframes page-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 }
 @media (prefers-reduced-motion:reduce) {
  a,button,select,.js #nav{transition:none!important}
